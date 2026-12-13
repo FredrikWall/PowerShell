@@ -14,19 +14,22 @@ function Format-Name {
         PS C:\> Format-Name -Name "fredrik nissE wall"
     .EXAMPLE
         PS C:\> "fredrik" | Format-Name
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
+
 	.NOTES
-        Author:  Fredrik Wall
-        Email:   wall.fredrik@gmail.com
-        Blog:    www.poweradmin.se
-        Twitter: @walle75
-        Created: 2017-03-11
-        Updated: 2025-12-30
-        Version: 1.4
-        
-        Changelog:
-        1.4 (2025-12-27) - Optimized code: reduced redundant operations, used -split operator, removed unnecessary variables, used TextInfo for title case conversion
-        1.3              - Some cleanup of the code
-        1.0 (2017-03-11) - Initial version
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2017-03-11
+	    Updated: 2025-12-30
+	    Version: 1.4
+
+	    Changelog:
+	    1.4 (2025-12-27) - Optimized code: reduced redundant operations, used -split operator, removed unnecessary variables, used TextInfo for title case conversion
+	    1.3              - Some cleanup of the code
+	    1.0 (2017-03-11) - Initial version
+
     #>
 	
     [CmdletBinding()]

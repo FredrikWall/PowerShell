@@ -40,23 +40,30 @@
 .OUTPUTS
     None. Application information is displayed in the WPF window.
 
+
+
 .NOTES
-    Author:       Fredrik Wall
-    Version:      1.0
+    Author:  Fredrik Wall
+    Email:   wall.fredrik@gmail.com
+    Blog:    www.poweradmin.se
+    Created: Not recorded
+    Updated: Not recorded
+    Version: 1.0
+
     Requirements: Windows PowerShell 5.1 or later and WPF. Windows Installer
-                  is required to read MSI packages.
+    is required to read MSI packages.
 
     Keyboard shortcuts:
-      Ctrl+O - Browse for a file
-      Ctrl+G - Get information
-      Ctrl+C - Copy the report when focus is outside a text box
-      Esc    - Clear the form
+    Ctrl+O - Browse for a file
+    Ctrl+G - Get information
+    Ctrl+C - Copy the report when focus is outside a text box
+    Esc    - Clear the form
+
+    Changelog:
+    No previous changes recorded.
 
 .LINK
-    https://github.com/FredrikWall/PowerShell/tree/master/EXE%20Application%20Information%20Tool
-
-.LINK
-    https://github.com/FredrikWall/PowerShell/tree/master/MSI%20Information%20Tool
+    https://github.com/FredrikWall/PowerShell/
 #>
 
 [CmdletBinding()]
@@ -83,6 +90,20 @@ function Get-ExeApplicationInformation {
 
     .OUTPUTS
         PSCustomObject with ProductName, ProductVersion, CompanyName, and Language.
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
     #>
     [CmdletBinding()]
     param (
@@ -133,6 +154,20 @@ function Get-MsiApplicationInformation {
     .OUTPUTS
         PSCustomObject with ProductName, ProductVersion, Manufacturer,
         ProductCode, and ProductLanguage.
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
     #>
     [CmdletBinding()]
     param (
@@ -366,6 +401,25 @@ $clearButton = $window.FindName('ClearButton')
 $statusTextBlock = $window.FindName('StatusTextBlock')
 
 function Set-InformationFields {
+    <#
+    .SYNOPSIS
+        Displays application information in the form.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
     param (
         [Parameter(Mandatory = $true)]
         [System.Collections.IDictionary]$Information
@@ -379,6 +433,25 @@ function Set-InformationFields {
 }
 
 function Clear-InformationFields {
+    <#
+    .SYNOPSIS
+        Clears the application information fields.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
     $productNameTextBox.Clear()
     $productVersionTextBox.Clear()
     $companyTextBox.Clear()
@@ -387,6 +460,25 @@ function Clear-InformationFields {
 }
 
 function Get-SelectedApplicationInformation {
+    <#
+    .SYNOPSIS
+        Reads information from the selected application file.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
     $path = $filePathTextBox.Text
     if ([string]::IsNullOrWhiteSpace($path)) {
         throw 'Select an EXE or MSI file first.'

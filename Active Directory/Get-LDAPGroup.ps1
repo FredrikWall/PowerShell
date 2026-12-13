@@ -25,21 +25,20 @@ Function Get-LDAPGroup
 	    .EXAMPLE
             "GROUP01" | Get-LDAPGroup | gm
             
-        .NOTES
-            NAME:       Get-LDAPGroup
-            AUTHOR:     Fredrik Wall, wall.fredrik@gmailcom
-            TWITTER:    @walle75
-            BLOG:       http://www.poweradmin.se
-            CREATED:    2012-02-12
-			UPDATED:    2016-03-07
-			VERSION:    2.1
-						
-					    2.1 - Added pipeline support
-						1.0 - Initial version
-            
-	
+	    .NOTES
+	        Author:  Fredrik Wall
+	        Email:   wall.fredrik@gmail.com
+	        Blog:    www.poweradmin.se
+	        Created: 2012-02-12
+	        Updated: 2016-03-07
+	        Version: 2.1
+
+	        Changelog:
+	        2.1 - Added pipeline support
+	        1.0 - Initial version
+
         .LINK
-            https://github.com/FredrikWall
+            https://github.com/FredrikWall/PowerShell/
         
 	#>	
 	

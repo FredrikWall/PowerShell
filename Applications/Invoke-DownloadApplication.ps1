@@ -28,19 +28,22 @@ function Invoke-DownloadApplication {
     .OUTPUTS
         None. The function downloads a file to the specified destination.
     
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+
     .NOTES
         Author:  Fredrik Wall
         Email:   wall.fredrik@gmail.com
         Blog:    www.poweradmin.se
-        Twitter: @walle75
         Created: 2018-02-08
         Updated: 2025-12-31
         Version: 1.2
-        
+
         Changelog:
         1.2 (2025-12-31) - Updated help, improved error handling, added parameter validation, better variable naming
         1.1 (2021-01-12) - Restores original ProgressPreference setting, improved error messages
         1.0 (2018-02-08) - Initial version
+
     #>
     [CmdletBinding()]
     param (

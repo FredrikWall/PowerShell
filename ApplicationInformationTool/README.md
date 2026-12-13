@@ -40,7 +40,7 @@ The application uses Windows Presentation Foundation (WPF) and includes:
 - Windows Installer for reading MSI packages
 
 ## Screenshot
-![Application Information Tool - WPF Edition](https://github.com/FredrikWall/PowerShell/blob/master/ApplicationInformationTool/Pictures/Screenshot%202026-12-13%20170618.png?raw=true)
+![Application Information Tool - WPF Edition](Pictures/Screenshot%202026-12-13%20170618.png)
 ## How to Use
 
 ### Quick Start
@@ -159,11 +159,11 @@ No installation is required. The application itself is a single script:
    .\Start-ApplicationInformationTool.ps1
    ```
 
-If the execution policy blocks the script, allow it for the current process:
+If the execution policy blocks the script, check the configured policies and
+follow your organization's guidance:
 
 ```powershell
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-.\Start-ApplicationInformationTool.ps1
+Get-ExecutionPolicy -List
 ```
 
 ## Development

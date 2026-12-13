@@ -53,29 +53,12 @@ Get-ChildItem -Path "C:\Your\Folder" -Recurse | Unblock-File
 An easy way to have access to PSAppDeployToolkit cmdlets, variables and help is to Import PSAppDeployToolkit in VSCode.  
 This is very easy and Torsten Rywelski have written a nice blog post about it here: <https://shiftavenue.com/en/articles/psadt-scripting-with-visualstudio-code>
 
-I have just copyed the 2 PSAppDeployToolkit folders to a PSAppDeployToolkit folder in the module folder.  
-C:\Program Files\WindowsPowerShell\Modules\PSAppDeployToolkit and unblocked all files.
-
-And then I just run his code (with the new path) every time I need it.
+Import the module manifest from your local toolkit copy. Replace the example
+path with the actual location:
 
 ```powershell
-try { 
-    # Import PSAppDepolyToolkit for IntelliSense 
-    Import-Module "C:\Program Files\WindowsPowerShell\Modules\PSAppDeployKit\PSAppDeployToolkit\PSAppDeployToolkit.psd1" 
-    # Import PSAppDepolyToolkit.Extensions for IntelliSense (Only if CustomExtensions are present) 
-    Import-Module "C:\Program Files\WindowsPowerShell\Modules\PSAppDeployKit\PSAppDeployToolkit.Extensions\PSAppDeployToolkit.Extensions.psd1" 
-} 
-catch {} 
-try { 
-    # Initialize ADT Module 
-    Initialize-ADTModule -ScriptDirectory $psscriptroot 
-    (Get-ADTConfig).Toolkit.RequireAdmin = $false 
-    Export-ADTEnvironmentTableToSessionState -SessionState $ExecutionContext.SessionState 
-    $adtSession = [System.Collections.Generic.List[PSADT.Module.DeploymentSession]]::new() 
-} 
-catch {} 
-
-Clear-Host
+Import-Module 'C:\Path\To\PSADT\PSAppDeployToolkit\PSAppDeployToolkit.psd1' -ErrorAction Stop
+Get-Command -Module PSAppDeployToolkit
 ```
 
 ## PSAppDeployToolkit variabels
@@ -96,7 +79,7 @@ The ADTSession object is a core component of PSAppDeployToolkit, managing the st
 | DirSupportFiles | PathPath to the "SupportFiles" directory used by the toolkit | $($adtSession.DirSupportFiles) |
 | AppVendor | The vendor of the application | $($adtSession.AppVendor) |  
 | AppName | The name of the application | $($adtSession.AppName) |
-| AppVersion | The name of the application | $($adtSession.AppName) |
+| AppVersion | The version of the application | $($adtSession.AppVersion) |
 | AppArch | The architecture (e.g., x86, x64) of the application | $($adtSession.AppArch) |  
 
 ### Variables

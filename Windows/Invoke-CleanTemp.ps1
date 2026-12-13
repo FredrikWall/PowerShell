@@ -21,18 +21,24 @@ function Invoke-CleanTemp {
             PS C:\> Invoke-CleanTemp -AllUsers
             Will start the function and try to delete files and folder for all users temp folders and
             in the C:\Windows\Temp folder.
-        .Notes
-            NAME:      	Invoke-CleanTemp
-            AUTHOR:    	Fredrik Wall, fredrik.powershell@gmail.com
-            VERSION:    2.0
-            CREATED:    04/07/2010
-            LASTEDIT:  	26/11/2020
-            CHANGES:   	04/07/2010  -   Added support for closing Chrome and Tweetdeck
-                        30/09/2010  -   Added support for closing Skype, Spotify, iTunes and Safari
-                        26/11/2020  -   Changed parameter name to Force for closing applications
-                                        Added and removed applications to close
-                                        Added support for WhatIf to show what the function will do if the parameter is used
-                                        Added support for All Users
+        .LINK
+            https://github.com/FredrikWall/PowerShell/
+
+        .NOTES
+            Author:  Fredrik Wall
+            Email:   wall.fredrik@gmail.com
+            Blog:    www.poweradmin.se
+            Created: 04/07/2010
+            Updated: 26/11/2020
+            Version: 2.0
+
+            Changelog:
+            04/07/2010  -   Added support for closing Chrome and Tweetdeck
+            30/09/2010  -   Added support for closing Skype, Spotify, iTunes and Safari
+            26/11/2020  -   Changed parameter name to Force for closing applications
+            Added and removed applications to close
+            Added support for WhatIf to show what the function will do if the parameter is used
+            Added support for All Users
 
     #>
     #Requires -RunAsAdministrator

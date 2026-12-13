@@ -6,10 +6,20 @@
     Converts individual TXT files (gNames*.txt and sNames*.txt) into a single
     structured JSON file for easier management and faster loading.
 
+.LINK
+    https://github.com/FredrikWall/PowerShell/
+
 .NOTES
-    Author: Fredrik Wall
+    Author:  Fredrik Wall
+    Email:   wall.fredrik@gmail.com
+    Blog:    www.poweradmin.se
     Created: 2025-12-28
+    Updated: Not recorded
     Version: 1.0
+
+    Changelog:
+    No previous changes recorded.
+
 #>
 
 $importPath = "$PSScriptRoot\Imported"

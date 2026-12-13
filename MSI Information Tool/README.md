@@ -18,7 +18,7 @@ This tool provides a simple, user-friendly interface to extract package metadata
 
 ## Application Details
 
-**File:** `MSIApplicationInformation-WPF.ps1`
+**File:** `MSIApplicationInformation.ps1`
 
 Built with Windows Presentation Foundation (WPF), featuring:
 - Professional, modern UI design with smooth animations
@@ -38,7 +38,7 @@ Built with Windows Presentation Foundation (WPF), featuring:
 
 ## Screenshot
 
-![MSI Application Information Tool - WPF Edition](https://github.com/FredrikWall/PowerShell/blob/master/MSI%20Information%20Tool/Pictures/msiappInfotool.png?raw=true)
+![MSI Application Information Tool - WPF Edition](Pictures/msiappInfotool.png)
 
 *Modern WPF interface with clean design and intuitive layout*
 
@@ -159,11 +159,10 @@ No installation required! Simply download and run:
 2. Right-click and select "Run with PowerShell"
    - Or open PowerShell and run: `.\MSIApplicationInformation.ps1`
 
-**Note:** If you encounter execution policy issues:
+**Note:** If execution policy blocks the script, check the configured policies
+and follow your organization's guidance:
 ```powershell
-# Allow script execution for current session
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-.\MSIApplicationInformation.ps1
+Get-ExecutionPolicy -List
 ```
 
 ## Development
@@ -172,7 +171,7 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
 The application uses embedded XAML for UI definition. Edit the `$XAML` variable in the script to modify the interface.
 
 ### Core Function
-The tool uses the `Get-MSIAppInformation` function from the Applications folder, which:
+The script contains its own `Get-MSIAppInformation` function, which:
 - Opens MSI database using COM automation
 - Queries the Property table for metadata
 - Returns PSCustomObject with property values
@@ -210,7 +209,6 @@ Beyond the displayed properties, MSI files can contain many other properties:
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
 - Blog: [www.poweradmin.se](http://www.poweradmin.se)
-- Twitter: [@walle75](https://twitter.com/walle75)
 - GitHub: [https://github.com/FredrikWall](https://github.com/FredrikWall)
 
 ## Version History
@@ -224,7 +222,7 @@ Beyond the displayed properties, MSI files can contain many other properties:
 - Better accessibility and usability
 - Real-time status updates
 - Formatted clipboard export with timestamp
-- Uses optimized Get-MSIAppInformation function from Applications folder
+- Includes an embedded Get-MSIAppInformation function
 
 ### Version 1.0 (2014-12-05)
 - Initial release with Windows Forms
@@ -251,8 +249,8 @@ The MSI file may not contain values for all properties. This is normal for some 
 Check PowerShell execution policy:
 ```powershell
 Get-ExecutionPolicy
-# If Restricted, run with:
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+# Check all scopes and follow your organization's guidance
+Get-ExecutionPolicy -List
 ```
 
 ### "Failed to open database" Error
@@ -304,4 +302,4 @@ msiexec /fa "{PRODUCT-CODE-GUID}" /qn
 - MSI files are opened in read-only mode
 - No modifications are made to the MSI package
 - COM objects are properly released after use
-- Suitable for analyzing potentially untrusted MSI packages safely
+- Reading metadata does not establish that an MSI package is safe

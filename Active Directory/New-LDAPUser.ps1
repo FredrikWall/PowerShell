@@ -24,19 +24,19 @@ Function New-LDAPUser
         New-LDAPComputer "USER01" "USER01" "OU=Test,OU=Users,OU=LabOU,DC=poweradmin,DC=local"
         
 	.NOTES
-		NAME:       New-LDAPUser
-		AUTHOR:     Fredrik Wall, wall.fredrik@gmailcom
-		TWITTER:    @walle75
-		BLOG:       http://www.poweradmin.se
-		CREATED:    2012-01-10
-		UPDATED:    2016-03-09
-        VERSION:    2.1
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2012-01-10
+	    Updated: 2016-03-09
+	    Version: 2.1
 
-					2.1 - Added error handling
-					1.0 - Initial version
-	
+	    Changelog:
+	    2.1 - Added error handling
+	    1.0 - Initial version
+
 	.LINK
-		https://github.com/FredrikWall
+		https://github.com/FredrikWall/PowerShell/
 #>
 	
 	[CmdletBinding()]

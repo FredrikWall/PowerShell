@@ -65,21 +65,20 @@ PSAppDeployToolkit v<version>/
 
 ### Step 1: Select Template Version
 ```powershell
-# Choose the latest version folder
+# Select the included version folder
 cd "PSAppDeployToolkit v4.1.7"
 ```
 
 ### Step 2: Copy Template
 ```powershell
 # Copy the template folder to your packaging location
-Copy-Item "App_Vendor_Application_Version_Architecture" -Destination "C:\Packaging\" -Recurse
+New-Item -ItemType Directory -Path "C:\Packaging" -Force | Out-Null
+Copy-Item "App_Vendor_Application_Version_Architecture" -Destination "C:\Packaging\App_Adobe_Acrobat_24.2.1_x64" -Recurse
 ```
 
-### Step 3: Rename Package Folder
+### Step 3: Enter the Package Folder
 ```powershell
-# Rename following the naming convention
-# Format: App_Vendor_Application_Version_Architecture
-Rename-Item "App_Vendor_Application_Version_Architecture" -NewName "App_Adobe_Acrobat_24.2.1_x64"
+Set-Location "C:\Packaging\App_Adobe_Acrobat_24.2.1_x64"
 ```
 
 ### Step 4: Customize Deployment Script
@@ -92,13 +91,13 @@ Edit `PSADT\Invoke-AppDeployToolkit.ps1`:
 ### Step 5: Add Installation Files
 ```powershell
 # Copy installer files to Files folder
-Copy-Item "AcrobatSetup.exe" -Destination "PSADT\Files\"
+Copy-Item "C:\Installers\AcrobatSetup.exe" -Destination "PSADT\Files\"
 ```
 
 ### Step 6: Add Configuration Files
 ```powershell
 # Copy configuration files to SupportFiles folder
-Copy-Item "settings.xml" -Destination "PSADT\SupportFiles\"
+Copy-Item "C:\Installers\settings.xml" -Destination "PSADT\SupportFiles\"
 ```
 
 ## Testing Deployments
@@ -107,28 +106,28 @@ Copy-Item "settings.xml" -Destination "PSADT\SupportFiles\"
 Test with full UI to verify deployment behavior:
 ```powershell
 # Run as Administrator
-.\Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Interactive
+.\PSADT\Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Interactive
 ```
 
 ### Silent Installation
 Test silent deployment (typical for production):
 ```powershell
 # Run as Administrator
-.\Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent
+.\PSADT\Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent
 ```
 
 ### Uninstallation
 Test removal process:
 ```powershell
 # Run as Administrator
-.\Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Interactive
+.\PSADT\Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Interactive
 ```
 
 ### NonInteractive Mode
 For deployment systems:
 ```powershell
 # Used by SCCM/Intune/other deployment tools
-.\Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode NonInteractive
+.\PSADT\Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode NonInteractive
 ```
 
 ## Deployment Modes
@@ -136,8 +135,9 @@ For deployment systems:
 | Mode | Description | Use Case |
 |------|-------------|----------|
 | **Interactive** | Shows all UI dialogs | Testing, manual deployment |
-| **Silent** | Minimal UI, auto-closes | Standard enterprise deployment |
-| **NonInteractive** | No UI, runs silently | Automated deployment systems |
+| **Silent** | No dialogs | Silent deployment |
+| **NonInteractive** | Dialogs without user prompts | Automated deployment systems |
+| **Auto** | Chooses a mode based on deployment context | Default behavior |
 
 ## Best Practices
 
@@ -184,13 +184,13 @@ Examples:
 [String]$installPhase = 'Installation'
 
 # Example: Install MSI with custom parameters
-Execute-MSI -Action Install -Path 'Setup.msi' -Parameters '/quiet ALLUSERS=1'
+Start-ADTMsiProcess -Action 'Install' -FilePath 'Setup.msi' -ArgumentList '/quiet ALLUSERS=1'
 
 # Example: Install EXE silently
-Execute-Process -Path 'Setup.exe' -Parameters '/S /quiet'
+Start-ADTProcess -FilePath 'Setup.exe' -ArgumentList '/S /quiet'
 
 # Example: Copy configuration file
-Copy-File -Path "$dirSupportFiles\config.xml" -Destination "$envProgramData\AppName\"
+Copy-ADTFile -Path "$($adtSession.DirSupportFiles)\config.xml" -Destination "$envProgramData\AppName\"
 ```
 
 ### Uninstallation Section
@@ -200,11 +200,11 @@ Copy-File -Path "$dirSupportFiles\config.xml" -Destination "$envProgramData\AppN
 ##*===============================================
 [String]$installPhase = 'Uninstallation'
 
-# Example: Uninstall by product code
-Execute-MSI -Action Uninstall -Path '{PRODUCT-GUID-HERE}'
+# Example: Uninstall by application name
+Uninstall-ADTApplication -Name '<ApplicationName>'
 
 # Example: Remove configuration files
-Remove-Folder -Path "$envProgramData\AppName"
+Remove-ADTFile -Path "$envProgramData\AppName" -Recurse
 ```
 
 ## Tips and Tricks
@@ -245,8 +245,8 @@ See the [CheatSheet README](../CheatSheet/README.md) for:
 
 **Issue**: Script won't run
 ```powershell
-# Solution: Check execution policy
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+# Check configured policies and follow your organization's guidance
+Get-ExecutionPolicy -List
 ```
 
 **Issue**: Files marked as blocked
@@ -258,8 +258,8 @@ Get-ChildItem -Recurse | Unblock-File
 **Issue**: Can't find installation files
 ```powershell
 # Solution: Verify path in script matches folder structure
-# Use $dirFiles variable for Files folder
-# Use $dirSupportFiles variable for SupportFiles folder
+# Use $adtSession.DirFiles for the Files folder
+# Use $adtSession.DirSupportFiles for the SupportFiles folder
 ```
 
 ## References
@@ -285,7 +285,6 @@ Templates are organized by PSAppDeployToolkit version:
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
 - Blog: [www.poweradmin.se](https://www.poweradmin.se)
-- Twitter: [@walle75](https://twitter.com/walle75)
 
 ## License
 

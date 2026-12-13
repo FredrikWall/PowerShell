@@ -4,11 +4,18 @@ A collection of PowerShell functions for managing, querying, and downloading Win
 
 ## Overview
 
-This module contains utility functions for application management tasks including extracting version information from EXE and MSI files, querying installed applications, retrieving uninstall strings, and downloading applications from the internet. All functions support modern PowerShell features including pipeline input and structured object output.
+These scripts provide functions for extracting EXE and MSI metadata, querying installed applications, retrieving uninstall strings, and downloading files. Load the function you need by dot-sourcing its script; pipeline support and output vary by function.
+
+```powershell
+# From the repository root
+. .\Applications\Get-UninstallString.ps1
+Get-UninstallString -ApplicationName 'Chrome'
+Get-Help Get-UninstallString -Full
+```
 
 ## Prerequisites
 
-- PowerShell 3.0 or higher (tested with Windows PowerShell 5.1 and PowerShell 7+)
+- Windows PowerShell 5.1 or PowerShell 7 on Windows
 - Windows operating system
 - Administrator rights may be required for certain registry operations
 - For MSI functions: Windows Installer COM automation interface
@@ -20,13 +27,15 @@ This module contains utility functions for application management tasks includin
 Extracts application metadata from EXE files using the FileVersionInfo API.
 
 **Syntax:**
-```powershell
+```text
 Get-ExeAppInformation -Path <String> [-Property <String[]>]
+Get-ExeAppInformation -Path <String> -All
 ```
 
 **Parameters:**
 - `Path` - Path to the EXE file (supports pipeline input)
 - `Property` - Optional. One or more properties to retrieve: ProductName, ProductVersion, CompanyName, Language
+- `All` - Return all available FileVersionInfo properties instead of selecting `Property`
 
 **Examples:**
 ```powershell
@@ -41,6 +50,9 @@ Get-ExeAppInformation -Path "JavaSetup8u144.exe" -Property ProductName,ProductVe
 
 # Get only ProductName
 Get-ExeAppInformation -Path "MyApp.exe" -Property ProductName
+
+# Get all FileVersionInfo properties
+Get-ExeAppInformation -Path "MyApp.exe" -All
 ```
 
 **Features:**
@@ -64,7 +76,7 @@ Get-ExeAppInformation -Path "MyApp.exe" -Property ProductName
 Retrieves installed applications from Windows registry uninstall keys.
 
 **Syntax:**
-```powershell
+```text
 Get-InstalledApplications [-ApplicationName <String>] [-ExactMatch]
 ```
 
@@ -94,8 +106,8 @@ if (Get-InstalledApplications -ApplicationName "7-Zip") {
 
 **Features:**
 - Queries both 64-bit and 32-bit (WOW6432Node) registry locations
-- De-duplicates entries that appear in multiple registry hives
-- Returns structured PSCustomObject with all registry properties
+- De-duplicates entries by display name, including entries from the same registry location
+- Returns structured PSCustomObject with the four properties listed below
 - Regex support for flexible application name matching
 - Pipeline-friendly for bulk queries
 
@@ -104,15 +116,12 @@ if (Get-InstalledApplications -ApplicationName "7-Zip") {
 - DisplayVersion - Version string
 - Publisher - Software publisher/vendor
 - InstallDate - Installation date (if available)
-- UninstallString - Uninstall command
-- InstallLocation - Installation directory
-- And other registry properties as available
 
 **Screenshots:**
 
-![Get-InstalledApplications Example](https://github.com/PowerShellFredrik/PowerShellFunctions/blob/main/Applications/Pictures/Get-InstalledApplications01.png?raw=true)
+![Get-InstalledApplications Example](Pictures/Get-InstalledApplications01.png)
 
-![Get-InstalledApplications with If Statement](https://github.com/PowerShellFredrik/PowerShellFunctions/blob/main/Applications/Pictures/Get-InstalledApplications02.png?raw=true)
+![Get-InstalledApplications with If Statement](Pictures/Get-InstalledApplications02.png)
 
 ---
 
@@ -121,7 +130,7 @@ if (Get-InstalledApplications -ApplicationName "7-Zip") {
 Reads properties from MSI (Windows Installer) database files.
 
 **Syntax:**
-```powershell
+```text
 Get-MSIAppInformation -FilePath <String> [-Property <String[]>]
 ```
 
@@ -165,8 +174,8 @@ Get-ChildItem C:\Downloads\*.msi | Get-MSIAppInformation -Property ProductVersio
 
 **Return Behavior:**
 - No `-Property`: Streams all MSI properties as individual objects
-- Single `-Property`: Returns one object with that property
-- Multiple `-Property`: Returns one aggregated object with all requested properties
+- Single `-Property`: Returns an object with `Property` and `Value`, or no object when the property is missing
+- Multiple `-Property`: Returns one aggregated object with the requested property names as fields; missing values are `$null`
 
 ---
 
@@ -175,12 +184,12 @@ Get-ChildItem C:\Downloads\*.msi | Get-MSIAppInformation -Property ProductVersio
 Retrieves uninstall command strings from the Windows registry.
 
 **Syntax:**
-```powershell
+```text
 Get-UninstallString [-ApplicationName <String>]
 ```
 
 **Parameters:**
-- `ApplicationName` - Optional. Application name to filter results (regex matching)
+- `ApplicationName` - Optional. Regular expression to match against the application name
 
 **Examples:**
 ```powershell
@@ -193,34 +202,48 @@ Get-UninstallString -ApplicationName Chrome
 # Get all Citrix uninstall strings
 Get-UninstallString -ApplicationName Citrix
 
+# Get applications whose names start with Microsoft
+Get-UninstallString -ApplicationName '^Microsoft'
+
+# Show the registry source alongside the uninstall command
+Get-UninstallString | Format-Table DisplayName, RegistrySource, UninstallString
+
 # Use uninstall string in automation
 $uninstall = (Get-UninstallString -ApplicationName "7-Zip").UninstallString
 ```
 
 **Features:**
-- Queries both 64-bit and 32-bit registry uninstall locations
+- Queries machine-wide 64-bit and 32-bit registry uninstall locations and the current user's uninstall location
 - Returns manufacturer-provided uninstall commands
-- Sorted by DisplayName for easy reading
+- Sorts all results together by DisplayName
 - Regex support for flexible filtering
 - Useful for application removal automation
 
 **Output Properties:**
 - DisplayName - Application name
+- RegistrySource - Registry location: `Current user`, `Computer (32-bit)`, or `Computer (64-bit)`
 - UninstallString - Command to uninstall the application
+- DisplayVersion - Application version, if available
+- Publisher - Application publisher, if available
+- QuietUninstallString - Quiet uninstall command, if provided by the application
 
 **Important Notes:**
 - Uninstall strings are typically **not silent** by default
+- QuietUninstallString is not available for every application
+- User-specific entries are limited to the current user
+- RegistrySource identifies the registry location, not necessarily the application's architecture
+- On 64-bit Windows, use 64-bit PowerShell to access both machine-wide registry views
 - May require additional parameters for silent uninstallation
 - Some uninstall strings may require administrator privileges
 - Test uninstall commands before automation
 
 **Screenshots:**
 
-![All Uninstall Strings](https://github.com/PowerShellFredrik/PowerShellFunctions/blob/main/Applications/Pictures/Get-UninstallString01.png?raw=true)
+![All Uninstall Strings](Pictures/Get-UninstallString01.png)
 
-![Citrix Uninstall Strings](https://github.com/PowerShellFredrik/PowerShellFunctions/blob/main/Applications/Pictures/Get-UninstallString02.png?raw=true)
+![Citrix Uninstall Strings](Pictures/Get-UninstallString02.png)
 
-![Chrome Uninstall String](https://github.com/PowerShellFredrik/PowerShellFunctions/blob/main/Applications/Pictures/Get-UninstallString04.png?raw=true)
+![Chrome Uninstall String](Pictures/Get-UninstallString04.png)
 
 ---
 
@@ -229,7 +252,7 @@ $uninstall = (Get-UninstallString -ApplicationName "7-Zip").UninstallString
 Downloads applications from the internet with optimized performance.
 
 **Syntax:**
-```powershell
+```text
 Invoke-DownloadApplication -Url <String> -Destination <String>
 ```
 
@@ -239,10 +262,7 @@ Invoke-DownloadApplication -Url <String> -Destination <String>
 
 **Examples:**
 ```powershell
-# Download iTunes
-Invoke-DownloadApplication -Url "https://www.apple.com/itunes/download/win64" -Destination "$env:TEMP\iTunes64Setup.exe"
-
-# Download to specific location
+# Download to a specific location (replace the example URL)
 Invoke-DownloadApplication -Url "https://example.com/installer.exe" -Destination "C:\Downloads\installer.exe"
 
 # Download multiple applications
@@ -276,13 +296,7 @@ foreach ($download in $downloads) {
 
 ## Common Features
 
-All functions in this collection share these characteristics:
-
-- **Pipeline Support**: Most functions accept pipeline input for bulk operations
-- **Structured Output**: Return PSCustomObject for easy property access and filtering
-- **Modern PowerShell**: Compatible with both Windows PowerShell 5.1 and PowerShell 7+
-- **Error Handling**: Comprehensive try-catch blocks for graceful error management
-- **No External Dependencies**: Work with built-in Windows APIs and PowerShell cmdlets
+The metadata and inventory functions return objects that can be filtered or exported. The download function writes a file instead. Check each function's help for pipeline support and error behavior.
 
 ## Usage Scenarios
 
@@ -332,9 +346,9 @@ foreach ($app in $apps.GetEnumerator()) {
 $app = "Obsolete Software"
 $uninstallInfo = Get-UninstallString -ApplicationName $app
 
-if ($uninstallInfo) {
-    Write-Output "Found: $($uninstallInfo.DisplayName)"
-    Write-Output "Uninstall command: $($uninstallInfo.UninstallString)"
+foreach ($entry in $uninstallInfo) {
+    Write-Output "Found: $($entry.DisplayName)"
+    Write-Output "Uninstall command: $($entry.UninstallString)"
     # Add silent parameters as needed for automation
 }
 ```
@@ -367,7 +381,6 @@ The Pictures subfolder contains screenshot examples demonstrating the functions 
 
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
-- Twitter: [@walle75](https://twitter.com/walle75)
 - Blog: [http://www.poweradmin.se](http://www.poweradmin.se)
 - GitHub: [https://github.com/FredrikWall](https://github.com/FredrikWall)
 

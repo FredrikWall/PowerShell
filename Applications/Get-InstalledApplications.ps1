@@ -43,15 +43,17 @@ function Get-InstalledApplications {
         Author:  Fredrik Wall
         Email:   wall.fredrik@gmail.com
         Blog:    www.poweradmin.se
-        Twitter: @walle75
         Created: 2015-03-08
         Updated: 2025-12-31
         Version: 1.6
-        
+
         Changelog:
         1.6 (2025-12-31) - Updated comment-based help to modern format
         1.5 (2025-12-03) - Performance improvements and de-duplication
         1.0 (2015-03-08) - Initial version
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
     #>
 
     [CmdletBinding()]

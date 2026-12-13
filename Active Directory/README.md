@@ -12,6 +12,17 @@ These functions enable direct interaction with Active Directory through LDAP que
 - Network access to Active Directory
 - Appropriate permissions for reading/creating AD objects
 
+Load the function you need before using the examples:
+
+```powershell
+. '.\Active Directory\Get-LDAPComputer.ps1'
+Get-LDAPComputer -ComputerName PC001
+Get-Help Get-LDAPComputer -Full
+```
+
+Run this example from the repository root. Dot-source the corresponding file for
+each additional function.
+
 ## Functions
 
 ### Get Functions
@@ -21,7 +32,7 @@ These functions enable direct interaction with Active Directory through LDAP que
 Retrieves Active Directory computer object information using LDAP queries.
 
 **Syntax:**
-```powershell
+```text
 Get-LDAPComputer -ComputerName <String>
 ```
 
@@ -55,7 +66,7 @@ Get-LDAPComputer -ComputerName PC001
 Retrieves Active Directory group object information using LDAP queries.
 
 **Syntax:**
-```powershell
+```text
 Get-LDAPGroup -GroupName <String>
 ```
 
@@ -92,7 +103,7 @@ Get-LDAPGroup -GroupName GROUP01
 Retrieves Active Directory Organizational Unit (OU) information using LDAP queries.
 
 **Syntax:**
-```powershell
+```text
 Get-LDAPOU -OUName <String>
 ```
 
@@ -129,7 +140,7 @@ Get-LDAPOU -OUName OU001
 Retrieves Active Directory user object information using LDAP queries.
 
 **Syntax:**
-```powershell
+```text
 Get-LDAPUser -UserName <String>
 ```
 
@@ -168,7 +179,7 @@ Get-LDAPUser -UserName User01
 Creates a new Active Directory computer object using LDAP.
 
 **Syntax:**
-```powershell
+```text
 New-LDAPComputer -ComputerName <String> -SAMAccountName <String> -OUPath <String>
 ```
 
@@ -187,7 +198,7 @@ New-LDAPComputer "PC001" "PC001" "OU=Test,OU=Computers,OU=LabOU,DC=poweradmin,DC
 ```
 
 **Notes:**
-- Computer object is created in a disabled state
+- The script does not explicitly configure the account's enabled state
 - Basic attributes are set; additional configuration may be needed
 - Requires appropriate permissions in the target OU
 
@@ -198,7 +209,7 @@ New-LDAPComputer "PC001" "PC001" "OU=Test,OU=Computers,OU=LabOU,DC=poweradmin,DC
 Creates a new Active Directory group object using LDAP.
 
 **Syntax:**
-```powershell
+```text
 New-LDAPGroup -GroupName <String> -OUPath <String>
 ```
 
@@ -227,7 +238,7 @@ New-LDAPGroup "GROUP01" "OU=Test,OU=Groups,OU=LabOU,DC=poweradmin,DC=se"
 Creates a new Active Directory Organizational Unit using LDAP.
 
 **Syntax:**
-```powershell
+```text
 New-LDAPOU -OUName <String> -OUPath <String>
 ```
 
@@ -256,7 +267,7 @@ New-LDAPOU "OU01" "OU=Test,OU=LabOU,DC=poweradmin,DC=se"
 Creates a new Active Directory user object using LDAP.
 
 **Syntax:**
-```powershell
+```text
 New-LDAPUser -UserName <String> -SAMAccountName <String> -OUPath <String>
 ```
 
@@ -275,7 +286,7 @@ New-LDAPUser "USER01" "USER01" "OU=Test,OU=Users,OU=LabOU,DC=poweradmin,DC=local
 ```
 
 **Notes:**
-- User object is created in a disabled state
+- The script does not explicitly configure the account's enabled state
 - Basic attributes are set; password and additional configuration needed
 - Requires appropriate permissions in the target OU
 
@@ -299,7 +310,7 @@ Use the Get functions to query existing AD objects. These functions return Direc
 ### Creating Objects
 When using New functions:
 1. Ensure you have the correct distinguished name (DN) for the target OU
-2. Computer and user objects are created disabled by default
+2. Verify account state and other directory defaults after creation
 3. Additional configuration (passwords, group memberships, etc.) should be done separately
 
 ### Best Practices
@@ -310,13 +321,15 @@ When using New functions:
 
 ## LabAD Folder
 
-The LabAD subfolder contains test data files (e.g., gNamesSWEDEN.txt) that can be used for lab environments and testing purposes.
+The [LabAD](LabAD/) folder contains a lab setup script, XML configuration and name
+data. `LabSetup.ps1` uses the ActiveDirectory module and creates directory
+objects using a hard-coded sample password. Review and customize it before use;
+run it only in an isolated test domain.
 
 ## Author
 
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
-- Twitter: [@walle75](https://twitter.com/walle75)
 - Blog: [http://www.poweradmin.se](http://www.poweradmin.se)
 - GitHub: [https://github.com/FredrikWall](https://github.com/FredrikWall)
 

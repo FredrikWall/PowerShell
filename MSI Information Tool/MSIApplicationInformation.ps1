@@ -7,20 +7,24 @@
     metadata from MSI (Windows Installer) files including ProductName, ProductVersion, 
     ProductCode, Manufacturer, and more.
 
-.NOTES
-    NAME:       MSI Application Information Tool (WPF)
-    AUTHOR:     Fredrik Wall, wall.fredrik@gmail.com
-    BLOG:       www.poweradmin.se
-    TWITTER:    @walle75
-    CREATED:    2020-12-05
-    UPDATED:    2025-12-27
-    VERSION:    2.0 (WPF Edition)
+.LINK
+    https://github.com/FredrikWall/PowerShell/
 
-                2.0 - Complete WPF redesign with modern UI
-                1.4 - Improved error handling and UI responsiveness
-                1.3 - Added Copy to Clipboard functionality
-                1.2 - Enhanced UI with styles and themes
-                1.1 - Initial version with basic functionality
+.NOTES
+    Author:  Fredrik Wall
+    Email:   wall.fredrik@gmail.com
+    Blog:    www.poweradmin.se
+    Created: 2020-12-05
+    Updated: 2025-12-27
+    Version: 2.0 (WPF Edition)
+
+    Changelog:
+    2.0 - Complete WPF redesign with modern UI
+    1.4 - Improved error handling and UI responsiveness
+    1.3 - Added Copy to Clipboard functionality
+    1.2 - Enhanced UI with styles and themes
+    1.1 - Initial version with basic functionality
+
 #>
 
 Add-Type -AssemblyName PresentationFramework
@@ -286,12 +290,20 @@ function Get-MSIAppInformation {
 		Optional. One or more MSI property names to retrieve (e.g. ProductName,
 		ProductVersion, ProductCode). When omitted all properties are streamed.
 
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
+
 	.NOTES
-		NAME:    Get-MSIAppInformation
-        AUTHOR:  Fredrik Wall, wall.fredrik@gmail.com
-        VERSION: 1.4
-        CREATED: 2014-12-05
-		UPDATED: 2025-12-03
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2014-12-05
+	    Updated: 2025-12-03
+	    Version: 1.4
+
+	    Changelog:
+	    No previous changes recorded.
+
 	#>
 
 	[CmdletBinding()]

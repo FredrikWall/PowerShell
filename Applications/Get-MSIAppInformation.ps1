@@ -43,19 +43,22 @@ function Get-MSIAppInformation {
 	.OUTPUTS
 		PSCustomObject with Property and Value, or aggregated properties, or individual property objects
 	
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
+
 	.NOTES
-		Author:  Fredrik Wall
-		Email:   wall.fredrik@gmail.com
-		Blog:    www.poweradmin.se
-		Twitter: @walle75
-		Created: 2014-12-05
-		Updated: 2025-12-31
-		Version: 1.5
-		
-		Changelog:
-		1.5 (2025-12-31) - Updated comment-based help to modern format
-		1.4 (2025-12-03) - Pipeline support, aggregated return for multiple properties, COM cleanup
-		1.0 (2014-12-05) - Initial version
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2014-12-05
+	    Updated: 2025-12-31
+	    Version: 1.5
+
+	    Changelog:
+	    1.5 (2025-12-31) - Updated comment-based help to modern format
+	    1.4 (2025-12-03) - Pipeline support, aggregated return for multiple properties, COM cleanup
+	    1.0 (2014-12-05) - Initial version
+
 	#>
 
 	[CmdletBinding()]

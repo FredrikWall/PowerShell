@@ -39,11 +39,10 @@
     Author:  Fredrik Wall
     Email:   wall.fredrik@gmail.com
     Blog:    www.poweradmin.se
-    Twitter: @walle75
     Created: 2025-12-30
     Updated: 2025-12-30
     Version: 1.1
-    
+
     Requirements:
     - PowerShell 3.0 or higher
     - Windows operating system with .NET Framework
@@ -52,10 +51,9 @@
     Changelog:
     1.1 (2025-12-30) - Added multi-language support (English and Swedish)
     1.0 (2025-12-30) - Initial release
-    
 
 .LINK
-    https://github.com/FredrikWall/PowerShell
+    https://github.com/FredrikWall/PowerShell/
 #>
 
 Add-Type -AssemblyName PresentationFramework
@@ -490,6 +488,25 @@ $script:currentLanguage = "en"
 
 # Function to update UI language
 function Update-Language {
+    <#
+    .SYNOPSIS
+        Updates the computer information interface language.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
     param([string]$lang)
     
     $script:currentLanguage = $lang
@@ -548,6 +565,25 @@ function Update-Language {
 
 # Function to update status
 function Update-Status {
+    <#
+    .SYNOPSIS
+        Updates the computer information interface status.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
     param([string]$MessageKey)
     $t = $translations[$script:currentLanguage]
     $message = switch ($MessageKey) {
@@ -565,6 +601,25 @@ function Update-Status {
 
 # Function to get computer information
 function Get-ComputerInfo {
+    <#
+    .SYNOPSIS
+        Collects and displays computer information.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
     try {
         $t = $translations[$script:currentLanguage]
         Update-Status "Gathering"

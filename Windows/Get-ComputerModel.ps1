@@ -6,11 +6,20 @@ function Get-ComputerModel {
         Gets computer model name
     .EXAMPLE
         C:\PS> Get-ComputerModel
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+
     .NOTES
-        NAME:       Get-ComputerModel
-        AUTHOR:     Fredrik Wall, fredrik.powershell@gmail.com
-        VERSION:    1.0
-        CREATED:    12/27/2021
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: 12/27/2021
+        Updated: Not recorded
+        Version: 1.0
+
+        Changelog:
+        No previous changes recorded.
+
     #>
     if ((Get-CimInstance -ClassName Win32_ComputerSystem).Manufacturer -eq "LENOVO") {
         $ComputerModel = (Get-CimInstance -ClassName Win32_ComputerSystemProduct).Version

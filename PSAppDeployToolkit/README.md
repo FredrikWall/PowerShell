@@ -4,7 +4,7 @@ A comprehensive collection of resources, templates, and documentation for workin
 
 ## Overview
 
-PSAppDeployToolkit (PSADT) is a robust framework that simplifies the process of deploying applications in enterprise environments. This folder contains curated resources to help you quickly create, deploy, and maintain application packages using PSAppDeployToolkit v4.x.
+PSAppDeployToolkit (PSADT) is a robust framework that simplifies the process of deploying applications in enterprise environments. This folder contains resources for creating and maintaining application packages. The included template is PSAppDeployToolkit v4.1.7; check compatibility when using a different version.
 
 ## What is PSAppDeployToolkit?
 
@@ -76,8 +76,8 @@ Get-ChildItem -Path "C:\Path\To\PSAppDeployToolkit" -Recurse | Unblock-File
 1. Navigate to the [Template](Template/) folder
 2. Copy the template folder structure
 3. Rename to match your application (e.g., `App_Adobe_Reader_2024.1_x64`)
-4. Add your installation files to the `Files` folder
-5. Edit `Invoke-AppDeployToolkit.ps1` to customize the deployment
+4. Add your installation files to the `PSADT\Files` folder
+5. Edit `PSADT\Invoke-AppDeployToolkit.ps1` to customize the deployment
 
 ### 4. Reference the CheatSheet
 
@@ -153,7 +153,7 @@ Follow instructions in [Snippets/README.md](Snippets/README.md) to add VS Code s
 This resource collection is designed for:
 - **PSAppDeployToolkit v4.1.x** (primary focus)
 - **PowerShell 5.1+** (Windows PowerShell)
-- **PowerShell 7+** (PowerShell Core - limited support)
+- Consult the toolkit documentation for supported PowerShell and Windows versions.
 
 ## Best Practices
 
@@ -198,7 +198,6 @@ Contributions to these resources are welcome! To contribute:
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
 - Blog: [www.poweradmin.se](http://www.poweradmin.se)
-- Twitter: [@walle75](https://twitter.com/walle75)
 - GitHub: [https://github.com/FredrikWall](https://github.com/FredrikWall)
 
 ## Version History
@@ -256,7 +255,7 @@ $adtSession.DirSupportFiles  # Path to SupportFiles folder
 ### Quick Commands
 ```powershell
 # Install MSI
-Invoke-ADTMsiPackage -Action 'Install' -Path 'app.msi'
+Start-ADTMsiProcess -Action 'Install' -FilePath 'app.msi'
 
 # Install EXE
 Start-ADTProcess -FilePath 'setup.exe' -ArgumentList '/silent'
@@ -267,8 +266,8 @@ Copy-ADTFile -Path "$($adtSession.DirSupportFiles)\config.xml" -Destination "$en
 # Create registry key
 Set-ADTRegistryKey -Key 'HKLM\Software\MyApp' -Name 'Version' -Value '1.0'
 
-# Close process
-Stop-ADTProcess -Name 'application' -EnableLogging
+# Find installed applications
+Get-ADTApplication -Name 'application'
 ```
 
 ## Additional Resources

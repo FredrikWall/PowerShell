@@ -14,20 +14,27 @@ function Get-PingStatus {
 		if (Get-PingStatus -ComputerName server01) { Write-Host "I'm up!" }
 	.EXAMPLE
 		if (-not(Get-PingStatus -ComputerName server01)) { Write-Host "I'm not up!" }
-	.NOTES
-		NAME:      	Get-PingStatus
-		AUTHOR:    	Fredrik Wall, fredrik.powershell@gmail.com
-        VERSION:    1.3
-		CREATED:	21/07/2009
-        LASTEDIT:  	12/27/2021
-                    Changed parameter name for best practice
-                    
-                    09/02/2018
-                    Added/Changed so the function will support PowerShell 6.0+
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
 
-                    10/02/2011
-					Some minor changes.
-					Added Synopsis, Description, Parameter, Examples and Notes.
+	.NOTES
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 21/07/2009
+	    Updated: 12/27/2021
+	    Version: 1.3
+
+	    Changelog:
+	    Changed parameter name for best practice
+
+	    09/02/2018
+	    Added/Changed so the function will support PowerShell 6.0+
+
+	    10/02/2011
+	    Some minor changes.
+	    Added Synopsis, Description, Parameter, Examples and Notes.
+
 	#>
 
 	param ($ComputerName)

@@ -4,7 +4,7 @@ A comprehensive PowerShell toolkit for name formatting and random name generatio
 
 ## Overview
 
-This module provides both name formatting functions for data cleaning and name generation functions for creating test data. All name data is stored in a consolidated `names.json` file for fast access and easy management.
+These scripts provide name formatting and name generation for test data. The generators read the consolidated `names.json` file on each call.
 
 ## Features
 
@@ -22,7 +22,7 @@ This module provides both name formatting functions for data cleaning and name g
 Formats a name or full name with proper title casing (first letter uppercase, rest lowercase).
 
 **Syntax:**
-```powershell
+```text
 Format-Name -Name <String>
 ```
 
@@ -51,7 +51,7 @@ Format-Name -Name "fredrik wall"
 Returns a random given name from the specified country's name database.
 
 **Syntax:**
-```powershell
+```text
 Get-GivenName -Country <String>
 ```
 
@@ -83,13 +83,13 @@ Get-GivenName -Country ALL
 Returns a random surname from the specified country's name database.
 
 **Syntax:**
-```powershell
+```text
 Get-Surname -Country <String>
 ```
 
 **Parameters:**
-- `Country` - Country to get surname from: ENGLANDWALES, Norway, Sweden, USA, or ALL
-- Note: Denmark and Finland only have given names in the database
+- `Country` - Country to get surname from: ENGLANDWALES, Finland, Norway, Sweden, USA, or ALL
+- Denmark has given names but no surnames in the database
 
 **Examples:**
 ```powershell
@@ -119,6 +119,22 @@ Utility script to convert individual name text files into the consolidated `name
 
 This script processes all `gNames*.txt` and `sNames*.txt` files in the `Imported` folder and creates a structured JSON file.
 
+**Warning:** The script overwrites `names.json`. The current `Imported` folder
+does not contain Finnish surname data, so regenerating the file as-is removes the
+Finnish surnames currently in the database. Back up the JSON file and supply the
+missing source data before regenerating it.
+
+### Create-RealFakeNames
+
+Generates complete names using `names.json`:
+
+```powershell
+.\Create-RealFakeNames.ps1 -Country Sweden -Count 10
+```
+
+For Denmark, the script combines Danish given names with surnames from all
+available countries. Random results are not guaranteed to be unique.
+
 ## Name Database
 
 The `names.json` file contains names from six countries:
@@ -127,22 +143,22 @@ The `names.json` file contains names from six countries:
 |---------|-------------|----------|
 | Denmark | 100 | 0 |
 | England/Wales | 991 | 500 |
-| Finland | 100 | 0 |
+| Finland | 100 | 100 |
 | Norway | 200 | 100 |
 | Sweden | 200 | 100 |
 | USA | 5,163 | 1,000 |
-| **Total** | **6,754** | **1,700** |
+| **Total** | **6,754** | **1,800** |
 
 **JSON Structure:**
 ```json
 {
   "Sweden": {
-    "GivenNames": ["Erik", "Anna", "Lars", ...],
-    "Surnames": ["Andersson", "Johansson", "Karlsson", ...]
+    "GivenNames": ["Erik", "Anna", "Lars"],
+    "Surnames": ["Andersson", "Johansson", "Karlsson"]
   },
   "USA": {
-    "GivenNames": ["Michael", "Sarah", ...],
-    "Surnames": ["Smith", "Johnson", ...]
+    "GivenNames": ["Michael", "Sarah"],
+    "Surnames": ["Smith", "Johnson"]
   }
 }
 ```
@@ -248,11 +264,10 @@ Uses .NET's `TextInfo.ToTitleCase()` method from the current culture, which prov
 - Culture-specific casing rules
 - Optimized performance for string operations
 
-**Version 1.4** (Current):
+**Version 1.4**:
 - Uses `TextInfo.ToTitleCase()` for efficient processing
 - Single code path for all scenarios
 - Proper pipeline support with `process` block
-- ~90% performance improvement over previous versions
 
 ### Name Generation Implementation
 Uses JSON-based data storage for fast, efficient name lookups:
@@ -284,7 +299,7 @@ Uses JSON-based data storage for fast, efficient name lookups:
 
 ## Screenshot
 
-![Format-Name Example](https://github.com/PowerShellFredrik/PowerShellFunctions/blob/main/Names/Pictures/Format-Names01.png?raw=true)
+![Format-Name Example](Pictures/Format-Names01.png)
 
 *Example output showing name formatting in action*
 
@@ -305,7 +320,7 @@ Format-Name -Name "john smith"
 
 # Load name generation functions (requires names.json in same folder)
 . .\Get-GivenName.ps1
-. .\Get-Surname.ps1
+. .\Get-SurName.ps1
 
 Get-GivenName -Country Sweden
 Get-Surname -Country Sweden
@@ -313,7 +328,9 @@ Get-Surname -Country Sweden
 
 ### Setting Up Name Data
 
-If you need to regenerate `names.json` from source text files:
+If you need to regenerate `names.json` from source text files, first back up the
+existing file and make sure `Imported` includes all desired data, including
+Finnish surnames:
 
 ```powershell
 # Convert TXT files to JSON (requires gNames*.txt and sNames*.txt in Imported folder)
@@ -345,7 +362,7 @@ $formatted | Set-Content "formatted_names.txt"
 
 ### Name Generation - Test User Creation
 ```powershell
-# Generate realistic test users with unique emails
+# Generate test users (names and email addresses may repeat)
 $testUsers = 1..100 | ForEach-Object {
     $first = Get-GivenName -Country USA
     $last = Get-Surname -Country USA
@@ -378,7 +395,7 @@ $testUsers = 1..200 | ForEach-Object {
 ## Edge Cases
 
 The function handles various edge cases:
-- **Extra whitespace**: Trimmed automatically
+- **Extra whitespace**: Leading and trailing whitespace is trimmed; internal whitespace is retained
 - **All uppercase**: Converted to title case
 - **All lowercase**: Converted to title case
 - **Mixed case**: Normalized to title case
@@ -391,12 +408,12 @@ The function handles various edge cases:
 The function uses standard title casing, which may not be appropriate for:
 - **Prefixes**: "McDonald" → "Mcdonald" (should be "McDonald")
 - **Roman numerals**: "henry VIII" → "Henry Viii" (should be "Henry VIII")
-- **Compound names**: "Jean-Paul" → "Jean-paul" (hyphen treated as word separator)
+- **Compound names**: Results depend on the current culture and may not match the person's preferred spelling
 
 For these special cases, additional processing may be needed.
 
 ### Get-GivenName / Get-Surname - Data Availability
-- **Denmark and Finland**: Only given names available, no surnames in database
+- **Denmark**: Only given names are available; `Get-SurName` does not accept Denmark
 - **Name Accuracy**: Names are from historical data and may not reflect current naming trends
 - **Cultural Naming**: Functions generate Western-style "FirstName LastName" combinations
 - **Uniqueness**: Random selection means duplicates are possible in large datasets
@@ -470,7 +487,6 @@ $usersByCountry = @{}
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
 - Blog: [www.poweradmin.se](http://www.poweradmin.se)
-- Twitter: [@walle75](https://twitter.com/walle75)
 - GitHub: [https://github.com/FredrikWall](https://github.com/FredrikWall)
 
 ## Version History
@@ -479,7 +495,7 @@ $usersByCountry = @{}
 - **New**: Added Get-GivenName function with JSON data storage
 - **New**: Added Get-Surname function with JSON data storage
 - **New**: Added Convert-NamesToJson utility script
-- **New**: Consolidated name data into names.json (6,754 given names, 1,700 surnames)
+- **New**: Consolidated name data into names.json
 - **New**: Multi-country support (Denmark, England/Wales, Finland, Norway, Sweden, USA)
 - **Enhancement**: Added parameter validation with ValidateSet
 - **Data**: Migrated from 10+ TXT files to single JSON file
@@ -517,9 +533,10 @@ For related functionality, see also:
 
 - **Format-Names.ps1** - Name formatting function
 - **Get-GivenName.ps1** - Random given name generation
-- **Get-Surname.ps1** - Random surname generation  
+- **Get-SurName.ps1** - Random surname generation
+- **Create-RealFakeNames.ps1** - Generate complete test names
 - **Convert-NamesToJson.ps1** - Utility to convert TXT files to JSON
-- **names.json** - Consolidated name database (6,754 given names, 1,700 surnames)
+- **names.json** - Consolidated name database (6,754 given names, 1,800 surnames)
 - **Imported/** - Source TXT files (for regenerating JSON if needed)
 
 ## Testing
@@ -531,14 +548,15 @@ $testCases = @(
     @{Input = "john"; Expected = "John"}
     @{Input = "JANE"; Expected = "Jane"}
     @{Input = "alice SMITH"; Expected = "Alice Smith"}
-    @{Input = "  bob  jones  "; Expected = "Bob Jones"}
+    @{Input = "  bob  jones  "; Expected = "Bob  Jones"}
     @{Input = "mArY kAtE"; Expected = "Mary Kate"}
 )
 
 foreach ($test in $testCases) {
     $result = Format-Name $test.Input
     $pass = $result -eq $test.Expected
-    Write-Host "$($test.Input) → $result [$($pass ? 'PASS' : 'FAIL')]"
+    $status = if ($pass) { 'PASS' } else { 'FAIL' }
+    Write-Host "$($test.Input) -> $result [$status]"
 }
 ```
 
@@ -551,7 +569,7 @@ foreach ($test in $testCases) {
 }
 
 # Test Get-Surname for countries with surname data
-@('ENGLANDWALES', 'Norway', 'Sweden', 'USA', 'ALL') | ForEach-Object {
+@('ENGLANDWALES', 'Finland', 'Norway', 'Sweden', 'USA', 'ALL') | ForEach-Object {
     $surname = Get-Surname -Country $_
     Write-Host "$_ : $surname"
 }

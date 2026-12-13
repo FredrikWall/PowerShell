@@ -7,15 +7,20 @@
 		With users with "real" names and laptops, workstations and servers
 	
 	
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
+
 	.NOTES
-		NAME:      	
-		AUTHOR:    	Fredrik Wall, fredrik@poweradmin.se
-		BLOG:		http://fredrikwall.se
-		TWITTER:	walle75
-		CREATED:	2017-02-03
-		LASTEDIT:  	2018-12-12
-					
-        VERSION:    1.2
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2017-02-03
+	    Updated: 2018-12-12
+	    Version: 1.2
+
+	    Changelog:
+	    No previous changes recorded.
+
 #>	
 
 Clear-Host
@@ -40,6 +45,25 @@ $myPWD = ConvertTo-SecureString -AsPlainText "myP@ssw0rd001" -force
 
 function Get-ScriptDirectory
 {
+    <#
+    .SYNOPSIS
+        Gets the directory containing the current script.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
 	if ($hostinvocation -ne $null)
 	{
 		Split-Path $hostinvocation.MyCommand.path
@@ -75,14 +99,20 @@ function Get-GivenName
     .EXAMPLE
         Get-GivenName -Country ALL
 	
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
+
 	.NOTES
-		NAME:      	Get-GivenName
-		AUTHOR:    	Fredrik Wall, fredrik@poweradmin.se
-		BLOG:		http://www.poweradmin.se/blog
-		TWITTER:	walle75
-		CREATED:	12/24/2009
-		LASTEDIT:  	03/23/2016
-		VERSION: 	3.1
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 12/24/2009
+	    Updated: 03/23/2016
+	    Version: 3.1
+
+	    Changelog:
+	    No previous changes recorded.
+
 #>	
 	[CmdletBinding()]
 	param
@@ -162,14 +192,20 @@ function Get-SurName
     .EXAMPLE
         Get-Surname -Country ALL
 	
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
+
 	.NOTES
-		NAME:      	Get-SurName
-		AUTHOR:    	Fredrik Wall, fredrik@poweradmin.se
-		BLOG:		http://www.poweradmin.se/blog
-		TWITTER:	walle75
-		CREATED:	12/24/2009
-		LASTEDIT:  	03/20/2016
-		VERSION: 	3.0
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 12/24/2009
+	    Updated: 03/20/2016
+	    Version: 3.0
+
+	    Changelog:
+	    No previous changes recorded.
+
 #>
 	[CmdletBinding()]
 	param

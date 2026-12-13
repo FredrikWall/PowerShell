@@ -33,15 +33,17 @@
 .OUTPUTS
     None. Information is displayed in the GUI and can be copied to clipboard.
 
+.LINK
+    https://github.com/FredrikWall/PowerShell/
+
 .NOTES
     Author:  Fredrik Wall
     Email:   wall.fredrik@gmail.com
     Blog:    www.poweradmin.se
-    Twitter: @walle75
     Created: 2018-04-02
     Updated: 2025-12-29
     Version: 2.1
-    
+
     Requirements:
     - PowerShell 3.0 or higher
     - Windows operating system with .NET Framework
@@ -344,20 +346,24 @@ function Get-ExeAppInformation {
 		Get-ChildItem "C:\Setup\*.exe" | Get-ExeAppInformation -All | Export-Csv -Path "C:\Reports\ExeInventory.csv" -NoTypeInformation
 		Creates a CSV report of all EXE files with complete version information.
 
+	.LINK
+	    https://github.com/FredrikWall/PowerShell/
+
 	.NOTES
-		Author:  Fredrik Wall
-		Email:   wall.fredrik@gmail.com
-		Created: 2016-01-23
-		Updated: 2025-12-29
-		Version: 1.4
-		
-		Changelog:
-		1.4 (2025-12-29) - Added -All switch to retrieve all FileVersionInfo properties
-		1.3 (2025-12-03) - Added error handling and improved output
-		1.2              - Added support for pipeline input
-		1.1              - Added support for multiple properties
-		1.0 (2016-01-23) - Initial release
-	
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2016-01-23
+	    Updated: 2025-12-29
+	    Version: 1.4
+
+	    Changelog:
+	    1.4 (2025-12-29) - Added -All switch to retrieve all FileVersionInfo properties
+	    1.3 (2025-12-03) - Added error handling and improved output
+	    1.2              - Added support for pipeline input
+	    1.1              - Added support for multiple properties
+	    1.0 (2016-01-23) - Initial release
+
 	.LINK
 		https://github.com/FredrikWall/PowerShell/tree/master/Applications
     #>

@@ -33,8 +33,12 @@ This folder contains JSON snippet files that integrate with Visual Studio Code t
 ### Method 2: Workspace Snippets
 
 1. In your PSAppDeployToolkit workspace, create a `.vscode` folder if it doesn't exist
-2. Copy `powershell.json` to `.vscode/powershell.json`
-3. Restart VS Code or reload the window
+2. Copy `powershell.json` to `.vscode\psadt.code-snippets`
+3. Add `"scope": "powershell"` to each snippet definition to limit it to PowerShell files
+4. Restart VS Code or reload the window
+
+Review expanded snippets before running them: placeholders and installer
+arguments must be adapted to the package, and some snippets may need correction.
 
 ## Available Snippets
 
@@ -55,7 +59,7 @@ Set-ADTRegistryKey -LiteralPath "HKEY_LOCAL_MACHINE\SOFTWARE\$($CustomerName)\Ap
 **Prefix:** `PSADT`
 **Trigger:** Type "PSADT" and select "AppScriptAuthor"
 
-Inserts author name placeholder.
+Inserts the `AuthorName` placeholder; replace it with the author name.
 
 ### App Script Date
 **Prefix:** `PSADT`
@@ -109,7 +113,7 @@ To add your own snippets:
         "prefix": "PSADT",
         "body": [
             "# Install MSI package",
-            "Invoke-ADTMsiPackage -Action 'Install' -Path '${1:package.msi}' -Parameters '${2:/qn}'"
+            "Start-ADTMsiProcess -Action 'Install' -FilePath '${1:package.msi}' -ArgumentList '${2:/qn}'"
         ],
         "description": "Install an MSI package"
     }
@@ -122,7 +126,7 @@ While creating your snippets, consider these common patterns:
 
 ### Installation Commands
 - `Start-ADTProcess` - Execute installers
-- `Invoke-ADTMsiPackage` - Install/uninstall MSI packages
+- `Start-ADTMsiProcess` - Install/uninstall MSI packages
 - `Copy-ADTFile` - Copy files to destination
 - `Remove-ADTFile` - Remove files/folders
 
@@ -137,9 +141,9 @@ While creating your snippets, consider these common patterns:
 - `Show-ADTInstallationPrompt` - Custom prompts
 
 ### System Operations
-- `Stop-ADTProcess` - Close running processes
-- `Get-ADTInstalledApplication` - Query installed apps
-- `Test-ADTPendingReboot` - Check for pending reboots
+- `Get-ADTRunningProcesses` - Query running processes
+- `Get-ADTApplication` - Query installed apps
+- `Get-ADTPendingReboot` - Check for pending reboots
 
 ## Best Practices
 
@@ -222,7 +226,6 @@ To contribute new snippets:
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
 - Blog: [www.poweradmin.se](http://www.poweradmin.se)
-- Twitter: [@walle75](https://twitter.com/walle75)
 - GitHub: [https://github.com/FredrikWall](https://github.com/FredrikWall)
 
 ## Version History

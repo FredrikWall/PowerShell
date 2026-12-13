@@ -7,11 +7,20 @@
         The wait time in seconds for the devices to be ready after ReScan
     .EXAMPLE
         Invoke-PnPReScan.ps1 -WaitTime 30
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+
     .NOTES
-        NAME:      	Invoke-PnPReScan
-        AUTHOR:    	Fredrik Wall, fredrik.powershell@gmail.com
-        VERSION:    1.0
-        CREATED:	11/19/2017
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: 11/19/2017
+        Updated: Not recorded
+        Version: 1.0
+
+        Changelog:
+        No previous changes recorded.
+
 #>
 
 [CmdletBinding()]
@@ -55,6 +64,27 @@ if (!($myWindowsPrincipal.IsInRole($adminRole))) {
 function InitDeviceClass
 
 {
+    <#
+    .SYNOPSIS
+        Initializes the device class used for Plug and Play rescans.
+
+    .NOTES
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: Not recorded
+        Updated: Not recorded
+        Version: Not recorded
+
+        Based on code by Matt Bielman; see the source attribution below.
+
+        Changelog:
+        No previous changes recorded.
+
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+    #>
+
     # Function from Matt Bielman
     # https://blogs.msdn.microsoft.com/mattbie/2010/02/23/how-to-call-net-and-win32-methods-from-powershell-and-your-troubleshooting-packs/ 
 

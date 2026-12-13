@@ -1,8 +1,14 @@
-# Mobicontrol
+# MobiControl
 
-These are my scripts and functions for working with Mobicontrol.
+Scripts for working with SOTI MobiControl.
 
-Restart-MobiControlService.ps1
-------------------------------
+## Restart-MobiControlService.ps1
 
-It will only restart the Mobicontrol Deployment Service.
+Restarts the `MCDPSRV` MobiControl Deployment Service on the local computer.
+Run it on a machine with that service installed, using an account permitted
+to restart the service. Restarting it interrupts the service temporarily.
+
+```powershell
+.\Restart-MobiControlService.ps1
+Get-Help .\Restart-MobiControlService.ps1 -Full
+```

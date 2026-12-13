@@ -23,20 +23,20 @@ Function Get-LDAPComputer
             "PC001" | Get-LDAPComputer | gm
 	
 	.NOTES
-		NAME:       Get-LDAPComputer
-		AUTHOR:     Fredrik Wall, wall.fredrik@gmail.com
-		TWITTER:    @walle75
-		BLOG:       https://www.poweradmin.se
-		CREATED:    2012-01-20
-		UPDATED:   	2016-03-08
-		VERSION:    2.2
-					
-					2.2 - Fixed issue when computer not found
-					2.1 - Added pipeline support
-					1.0 - Initial version
-		
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2012-01-20
+	    Updated: 2016-03-08
+	    Version: 2.2
+
+	    Changelog:
+	    2.2 - Fixed issue when computer not found
+	    2.1 - Added pipeline support
+	    1.0 - Initial version
+
 	.LINK
-		https://github.com/FredrikWall
+		https://github.com/FredrikWall/PowerShell/
 #>
 	
 	[CmdletBinding()]

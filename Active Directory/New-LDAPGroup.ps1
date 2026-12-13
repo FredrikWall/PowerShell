@@ -21,19 +21,19 @@ Function New-LDAPGroup
         New-LDAPGroup "GROUP01" "OU=Test,OU=Groups,OU=LabOU,DC=poweradmin,DC=se"
         
 	.NOTES
-		NAME:       New-LDAPGroup
-		AUTHOR:     Fredrik Wall, wall.fredrik@gmailcom
-		TWITTER:    @walle75
-		BLOG:       http://www.poweradmin.se
-		CREATED:    2012-01-15
-		UPDATED:   2016-03-09
-		VERSION:    2.1
-					
-					2.1 - Added error handling
-					1.0 - Initial version
-	
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2012-01-15
+	    Updated: 2016-03-09
+	    Version: 2.1
+
+	    Changelog:
+	    2.1 - Added error handling
+	    1.0 - Initial version
+
 	.LINK
-		https://github.com/FredrikWall
+		https://github.com/FredrikWall/PowerShell/
 
 #>
 	

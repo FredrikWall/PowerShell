@@ -25,20 +25,20 @@ Function Get-LDAPOU
 	    .EXAMPLE
             "OU001" | Get-LDAPOU | gm
             
-        .NOTES
-            NAME:       Get-LDAPOU
-            AUTHOR:     Fredrik Wall, wall.fredrik@gmail.com
-            TWITTER:    @walle75
-            BLOG:       http://www.poweradmin.se
-            CREATED:    2012-01-01
-            UPDATED:    2016-03-09
-			VERSION:    2.1
+	    .NOTES
+	        Author:  Fredrik Wall
+	        Email:   wall.fredrik@gmail.com
+	        Blog:    www.poweradmin.se
+	        Created: 2012-01-01
+	        Updated: 2016-03-09
+	        Version: 2.1
 
-						2.1 - Added pipeline support
-						1.0 - Initial version
-	
+	        Changelog:
+	        2.1 - Added pipeline support
+	        1.0 - Initial version
+
         .LINK
-            https://github.com/FredrikWall
+            https://github.com/FredrikWall/PowerShell/
             
 	#>
 	

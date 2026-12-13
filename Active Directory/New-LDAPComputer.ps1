@@ -24,19 +24,19 @@ Function New-LDAPComputer
         New-LDAPComputer "PC001" "PC001" "OU=Test,OU=Computers,OU=LabOU,DC=poweradmin,DC=se"
         
 	.NOTES
-		NAME:       New-LDAPComputer
-		AUTHOR:     Fredrik Wall, wall.fredrik@gmail.com
-		TWITTER:    @walle75
-		BLOG:       http://www.poweradmin.se
-		CREATED:    2012-01-15
-		UPDATED:    2016-03-09
-		VERSION:    2.1
-					
-					2.1 - Added error handling
-					1.0 - Initial version
-	
+	    Author:  Fredrik Wall
+	    Email:   wall.fredrik@gmail.com
+	    Blog:    www.poweradmin.se
+	    Created: 2012-01-15
+	    Updated: 2016-03-09
+	    Version: 2.1
+
+	    Changelog:
+	    2.1 - Added error handling
+	    1.0 - Initial version
+
 	.LINK
-		https://github.com/FredrikWall
+		https://github.com/FredrikWall/PowerShell/
 
 #>
 	

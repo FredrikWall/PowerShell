@@ -33,11 +33,20 @@ function New-Shortcut {
             C:\PS> New-Shortcut -Source "C:\Windows\System32\WindowsPowerShell\v1.0\powerShell.exe" -Destination "$env:Public\Desktop\EXE Application Information.lnk" -Arguments "C:\Scripts\ExeApplicationInformation.ps1" -WindowStyle Minimised -Icon "C:\Scripts\myicon.ico" -Force
             Will create a shortcut to PowerShell on All Users Desktop with the path to ExeApplicationInformation.ps1 as an argument and start PowerShell minimised so the PowerShell application shows without the PowerShell console.
             Plus changes the default PowerShell icon to another one.
+        .LINK
+            https://github.com/FredrikWall/PowerShell/
+
         .NOTES
-            NAME:      	New-Shortcut
-            AUTHOR:    	Fredrik Wall, fredrik.powershell@gmail.com
-            VERSION:    1.0
-            CREATED:	07/03/2012
+            Author:  Fredrik Wall
+            Email:   wall.fredrik@gmail.com
+            Blog:    www.poweradmin.se
+            Created: 07/03/2012
+            Updated: Not recorded
+            Version: 1.0
+
+            Changelog:
+            No previous changes recorded.
+
     #>
     [Cmdletbinding()]
     param (

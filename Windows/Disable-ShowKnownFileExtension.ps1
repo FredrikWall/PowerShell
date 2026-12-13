@@ -6,11 +6,20 @@ function Disable-ShowKnownFileExtension {
         Disabels Show Known File Extension in Windows on the current user
     .EXAMPLE
         C:\PS> Disable-ShowKnownFileExtension
+    .LINK
+        https://github.com/FredrikWall/PowerShell/
+
     .NOTES
-        NAME:       Disable-ShowKnownFileExtension
-        AUTHOR:     Fredrik Wall, fredrik.powershell@gmail.com
-        VERSION:    1.0
-        CREATED:    12/27/2021
+        Author:  Fredrik Wall
+        Email:   wall.fredrik@gmail.com
+        Blog:    www.poweradmin.se
+        Created: 12/27/2021
+        Updated: Not recorded
+        Version: 1.0
+
+        Changelog:
+        No previous changes recorded.
+
 #>
     Set-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced -Name HideFileExt -Value "1"
 }

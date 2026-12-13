@@ -24,7 +24,7 @@ Built with Windows Presentation Foundation (WPF), featuring:
 - Professional, modern UI design with smooth animations
 - Responsive layout with proper spacing
 - Color-coded action buttons for better usability
-- Enhanced keyboard shortcuts (Ctrl+O, Ctrl+G, Esc)
+- Keyboard shortcuts (Ctrl+O, Ctrl+C, Esc)
 - Real-time status feedback
 - Improved error handling with user-friendly messages
 - Auto-populate information on file selection
@@ -37,7 +37,7 @@ Built with Windows Presentation Foundation (WPF), featuring:
 
 ## Screenshot
 
-![EXE Application Information Tool - WPF Edition](https://github.com/FredrikWall/PowerShell/blob/master/EXE%20Application%20Information%20Tool/Pictures/exeappinfoWPF.png?raw=true)
+![EXE Application Information Tool - WPF Edition](Pictures/exeappinfoWPF.png)
 
 *Modern WPF interface with clean design and intuitive layout*
 
@@ -75,7 +75,6 @@ Convenient keyboard shortcuts for efficient navigation:
 | Shortcut | Action |
 |----------|--------|
 | `Ctrl+O` | Open file browser |
-| `Ctrl+G` | Get information from selected file |
 | `Ctrl+C` | Copy information to clipboard (when not in textbox) |
 | `Esc` | Clear all fields |
 
@@ -143,11 +142,10 @@ No installation required! Simply download and run:
 2. Right-click and select "Run with PowerShell"
    - Or open PowerShell and run: `.\ExeApplicationInformation.ps1`
 
-**Note:** If you encounter execution policy issues:
+**Note:** If execution policy blocks the script, check the configured policies
+and follow your organization's guidance:
 ```powershell
-# Allow script execution for current session
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-.\ExeApplicationInformation.ps1
+Get-ExecutionPolicy -List
 ```
 
 ## Development
@@ -172,7 +170,6 @@ The application uses embedded XAML for UI definition. Edit the `$XAML` variable 
 **Fredrik Wall**
 - Email: wall.fredrik@gmail.com
 - Blog: [www.poweradmin.se](http://www.poweradmin.se)
-- Twitter: [@walle75](https://twitter.com/walle75)
 - GitHub: [https://github.com/FredrikWall](https://github.com/FredrikWall)
 
 ## Version History
@@ -213,8 +210,8 @@ The EXE file may not contain version information for all fields. This is normal 
 Check PowerShell execution policy:
 ```powershell
 Get-ExecutionPolicy
-# If Restricted, run with:
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+# Check all scopes and follow your organization's guidance
+Get-ExecutionPolicy -List
 ```
 
 ### Application Not Responding

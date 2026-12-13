@@ -6,11 +6,20 @@ function Get-ComputerSerialNumber {
             Gets computer serial number
         .EXAMPLE
             C:\PS> Get-ComputerSerialNumber
+        .LINK
+            https://github.com/FredrikWall/PowerShell/
+
         .NOTES
-            NAME:       Get-ComputerSerialNumber
-            AUTHOR:     Fredrik Wall, fredrik.powershell@gmail.com
-            VERSION:    1.0
-            CREATED:    12/27/2021
+            Author:  Fredrik Wall
+            Email:   wall.fredrik@gmail.com
+            Blog:    www.poweradmin.se
+            Created: 12/27/2021
+            Updated: Not recorded
+            Version: 1.0
+
+            Changelog:
+            No previous changes recorded.
+
     #>
     $ComputerSerialNumber = (Get-CimInstance -ClassName Win32_Bios).SerialNumber
     Return $ComputerSerialNumber
