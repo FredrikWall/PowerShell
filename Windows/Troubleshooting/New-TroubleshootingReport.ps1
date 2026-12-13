@@ -11,7 +11,7 @@
 .PARAMETER Language
     Report language: sv (default) or en. Collected source data is not translated.
 .PARAMETER Offline
-    Do not look up the Windows release month online.
+    Do not look up Windows or Office releases online.
 .EXAMPLE
     .\New-TroubleshootingReport.ps1 -ArchivePath C:\Reports\Troubleshooting_PC.zip
 #>
@@ -26,6 +26,7 @@ param (
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\Private\TroubleshootingWindowsRelease.ps1"
+. "$PSScriptRoot\Private\TroubleshootingOfficeRelease.ps1"
 $translations = if ($Language -eq 'en') { Import-PowerShellDataFile -LiteralPath "$PSScriptRoot\Private\TroubleshootingEnglish.psd1" } else { $null }
 $jsonSupportsDateKind = (Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')
 
@@ -99,7 +100,7 @@ function New-ReportTable {
     if ($Format -eq 'Excel') {
         $localizedExcelTitle = Get-ReportLabel $ExcelTitle
         if ($PSBoundParameters.ContainsKey('ExcelTitleArg')) { $localizedExcelTitle = $localizedExcelTitle -f $ExcelTitleArg }
-        $filterable = $excelSection -in @('Program', 'Profiler') -or ($excelSection -eq 'Drivrutiner' -and $ExcelTitle -eq 'Alla enheter')
+        $filterable = $excelSection -in @('Program', 'Profiler') -or ($excelSection -eq 'Drivrutiner' -and $ExcelTitle -eq 'Alla enheter') -or ($excelSection -eq 'Brandvägg' -and $ExcelTitle -eq 'Brandväggsregler')
     }
     if ($Rows.Count -eq 0) {
         if ($Format -eq 'Excel') {
@@ -228,6 +229,7 @@ try {
         Wifi = Get-ReportEntry $archive 'Wifi.json' 'Interfaces'
         Updates = Get-ReportEntry $archive 'WindowsUpdates.json' 'RecentHistory'
         Drivers = Get-ReportEntry $archive 'Drivers.json' 'Devices'
+        Firewall = Get-ReportEntry $archive 'Firewall.json' 'Rules'
         Policy = Get-ReportEntry $archive 'GroupPolicy.json'
     }
     $policyFiles = @{
@@ -241,11 +243,11 @@ $sections = [System.Collections.Generic.List[string]]::new()
 $attention = [System.Collections.Generic.List[string]]::new()
 $excelTables = [ordered]@{}
 if ($Format -eq 'Excel') {
-    foreach ($name in @('Dator', 'Program', 'Profiler', 'Wi-Fi', 'Windows Update', 'Drivrutiner', 'Grupprinciper')) {
+    foreach ($name in @('Dator', 'Program', 'Profiler', 'Wi-Fi', 'Windows Update', 'Drivrutiner', 'Brandvägg', 'Grupprinciper')) {
         $excelTables[$name] = [System.Collections.Generic.List[object]]::new()
     }
 }
-foreach ($key in @('Common', 'Applications', 'Profiles', 'Wifi', 'Updates', 'Drivers', 'Policy')) {
+foreach ($key in @('Common', 'Applications', 'Profiles', 'Wifi', 'Updates', 'Drivers', 'Firewall', 'Policy')) {
     if ($reports[$key].Error) { $attention.Add($reports[$key].Error) }
 }
 
@@ -332,6 +334,39 @@ if ($common) {
     $content += New-ReportTable -Rows @($common.Security.AntivirusProducts | Where-Object { $_ }) -Columns ([ordered]@{
         'Produkt' = { param($r) $r.Name }; 'Definitionsstatus' = { param($r) $r.DefinitionStatus }
     }) -ExcelTitle 'Antivirus'
+    $officeStatus = switch ($common.Office.LookupStatus) {
+        'Detected' { Get-ReportLabel 'Click-to-Run hittades' }
+        'NotDetected' { Get-ReportLabel 'Click-to-Run hittades inte' }
+        'Unavailable' { Get-ReportLabel 'Office-uppslag misslyckades' }
+        default { $common.Office.LookupStatus }
+    }
+    $officeRelease = Get-TroubleshootingOfficeRelease -Build $common.Office.Version -Offline:$Offline
+    $officeVersion = switch ($officeRelease.Status) {
+        'Available' { $officeRelease.Version }
+        'Offline' { Get-ReportLabel 'Ej kontrollerad (offline)' }
+        'InvalidBuild' { Get-ReportLabel 'Office-byggnumret har ett okänt format.' }
+        'InvalidHistory' { Get-ReportLabel 'Microsofts Office-versionshistorik kunde inte tolkas.' }
+        'NotFound' { Get-ReportLabel 'Ingen exakt matchning i Microsofts Office-versionshistorik.' }
+        'Ambiguous' { Get-ReportLabel 'Motstridiga versioner i Microsofts Office-versionshistorik.' }
+        'Failed' { (Get-ReportLabel 'Office-versionsuppslag misslyckades: {0}') -f $officeRelease.Error }
+        default { $null }
+    }
+    $content += '<h3>Office</h3>' + (New-ReportTable -Rows @(
+        [PSCustomObject]@{ Field = 'Office-insamling'; Value = $officeStatus }
+        [PSCustomObject]@{ Field = 'Office-produkter'; Value = $common.Office.Products }
+        [PSCustomObject]@{ Field = 'Office-version (Microsoft 365 Apps)'; Value = $officeVersion }
+        [PSCustomObject]@{ Field = 'Office-byggnummer'; Value = $common.Office.Version }
+        [PSCustomObject]@{ Field = 'Arkitektur'; Value = $common.Office.Platform }
+        [PSCustomObject]@{ Field = 'Rapporterad uppdateringskanal'; Value = $common.Office.UpdateChannel }
+        [PSCustomObject]@{ Field = 'Kanalvärde'; Value = $common.Office.UpdateChannelRaw }
+        [PSCustomObject]@{ Field = 'CDNBaseUrl'; Value = $common.Office.CDNBaseUrl }
+        [PSCustomObject]@{ Field = 'Fel'; Value = $common.Office.Error }
+    ) -Columns ([ordered]@{ 'Uppgift' = { param($r) Get-ReportLabel $r.Field }; 'Värde' = { param($r) $r.Value } }) -ExcelTitle 'Office')
+    $content += '<p class="muted">' + (Get-ReportLabel 'Office-kontrollen avser Click-to-Run och kan inte utesluta äldre installationer. Kanalen är registervärdet och kan skilja sig från installerad version under ett kanalbyte.') + '</p>'
+    if ($officeRelease.Source) {
+        $content += '<p class="muted">' + (Get-ReportLabel 'Office-versionen baseras på exakt byggnummer i Microsoft 365 Apps versionshistorik. Källa:') + ' <a href="' + (ConvertTo-ReportHtml $officeRelease.Source) + '">' + (Get-ReportLabel 'Microsofts Office-versionshistorik') + '</a>.</p>'
+    }
+    if ($common.Office.Error) { $attention.Add(((Get-ReportLabel 'Office: {0}') -f $common.Office.Error)) }
     $content += Get-ReportErrors $common
     if ($release.Source) {
         $content += '<p class="muted">' + (Get-ReportLabel 'Uppdateringsmånad avser publiceringsmånad, inte installationsdatum. Källa:') + ' <a href="' + (ConvertTo-ReportHtml $release.Source) + '">' + (Get-ReportLabel 'Microsofts versionshistorik') + '</a>.</p>'
@@ -482,6 +517,40 @@ if ($drivers) {
 else { $content = '<p class="warning">' + (ConvertTo-ReportHtml $reports.Drivers.Error) + '</p>' }
 $sections.Add((New-ReportSection 'drivers' 'Enheter och drivrutiner' $content))
 
+$firewall = $reports.Firewall.Data
+$excelSection = 'Brandvägg'
+if ($firewall) {
+    $content = '<p class="muted">' + (Get-ReportLabel 'Aktiva värden är sammanslagna; källan för en enskild profilinställning kan inte fastställas här. RSOP visar grupprinciper, inte nödvändigtvis MDM. Tom RSOP bevisar inte lokala inställningar.') + '</p>'
+    $content += '<p class="muted">' + (Get-ReportLabel 'Reglerna avser ActiveStore. Portar, adresser, program och tjänster ingår inte; regler som inte ingår i ActiveStore visas inte.') + '</p>'
+    $content += New-ReportTable -Rows @($firewall.Stores) -Columns ([ordered]@{
+        'Lager' = { param($r) $r.Store }; 'Status' = { param($r) $r.Status }; 'Fel' = { param($r) $r.Error }
+    }) -ExcelTitle 'Brandväggslager'
+    $profileRows = @(foreach ($store in $firewall.Stores) {
+        foreach ($profile in $store.Profiles) {
+            foreach ($property in @('Enabled', 'DefaultInboundAction', 'DefaultOutboundAction', 'AllowInboundRules', 'AllowLocalFirewallRules', 'AllowLocalIPsecRules', 'AllowUserApps', 'AllowUserPorts', 'NotifyOnListen', 'EnableStealthModeForIPsec', 'LogFileName', 'LogMaxSizeKilobytes', 'LogAllowed', 'LogBlocked', 'LogIgnored')) {
+                [PSCustomObject]@{ Store = $store.Store; Profile = $profile.Name; Setting = $property; Value = $profile.$property }
+            }
+        }
+    })
+    $content += '<h3>' + (Get-ReportLabel 'Profilinställningar') + '</h3>' + (New-ReportTable -Rows $profileRows -Columns ([ordered]@{
+        'Lager' = { param($r) $r.Store }; 'Profil' = { param($r) $r.Profile }
+        'Inställning' = { param($r) $r.Setting }; 'Värde' = { param($r) $r.Value }
+    }) -ExcelTitle 'Profilinställningar')
+    $content += '<p>' + (Get-ReportLabel 'Regelinsamling:') + ' ' + (ConvertTo-ReportHtml $firewall.RuleLookupStatus) + '</p>'
+    $ruleTable = New-ReportTable -Rows @($firewall.Rules) -Columns ([ordered]@{
+        'Namn' = { param($r) $r.DisplayName }; 'ID' = { param($r) $r.Name }; 'Grupp' = { param($r) $r.DisplayGroup }
+        'Beskrivning' = { param($r) $r.Description }; 'Aktiverad' = { param($r) $r.Enabled }
+        'Profil' = { param($r) $r.Profile }; 'Riktning' = { param($r) $r.Direction }; 'Åtgärd' = { param($r) $r.Action }
+        'Status' = { param($r) $r.Status }; 'Källtyp' = { param($r) $r.PolicyStoreSourceType }; 'Källa' = { param($r) $r.PolicyStoreSource }
+    }) -ExcelTitle 'Brandväggsregler'
+    $content += New-ReportDetails 'Visa brandväggsregler' $ruleTable
+    $content += Get-ReportErrors $firewall
+    foreach ($message in @($firewall.Errors | Where-Object { $_ })) { $attention.Add(((Get-ReportLabel 'Brandvägg: {0}') -f $message)) }
+    if ($firewall.RuleLookupStatus -ne 'Available') { $attention.Add(((Get-ReportLabel 'Brandvägg: {0}') -f (ConvertTo-ReportText $firewall.RuleLookupStatus))) }
+}
+else { $content = '<p class="warning">' + (ConvertTo-ReportHtml $reports.Firewall.Error) + '</p>' }
+$sections.Add((New-ReportSection 'firewall' 'Brandvägg' $content))
+
 $policy = $reports.Policy.Data
 if ($policy) {
     $content = (Get-ReportLabel '<p>Vald användare: {0}.</p>') -f (ConvertTo-ReportHtml $policy.PolicyUser)
@@ -544,7 +613,7 @@ if ($Format -eq 'Excel') {
 
     $sectionKeys = [ordered]@{
         'Dator' = 'Common'; 'Program' = 'Applications'; 'Profiler' = 'Profiles'; 'Wi-Fi' = 'Wifi'
-        'Windows Update' = 'Updates'; 'Drivrutiner' = 'Drivers'; 'Grupprinciper' = 'Policy'
+        'Windows Update' = 'Updates'; 'Drivrutiner' = 'Drivers'; 'Brandvägg' = 'Firewall'; 'Grupprinciper' = 'Policy'
     }
     foreach ($name in $sectionKeys.Keys) {
         $notes = [System.Collections.Generic.List[string]]::new()
@@ -558,6 +627,8 @@ if ($Format -eq 'Excel') {
                     $notes.Add(((Get-ReportLabel 'IP-adressinsamling: {0}.') -f (ConvertTo-ReportText $common.IpAddressStatus)))
                     $notes.Add((Get-ReportLabel 'Uppdateringsmånad avser publiceringsmånad, inte installationsdatum.'))
                     if ($release.Source) { $notes.Add(((Get-ReportLabel 'Källa för uppdateringsmånad: {0}') -f $release.Source)) }
+                    $notes.Add((Get-ReportLabel 'Office-kontrollen avser Click-to-Run och kan inte utesluta äldre installationer. Kanalen är registervärdet och kan skilja sig från installerad version under ett kanalbyte.'))
+                    if ($officeRelease.Source) { $notes.Add(((Get-ReportLabel 'Källa för Office-version: {0}') -f $officeRelease.Source)) }
                 }
             }
             'Program' { if ($apps) { $notes.Add(((Get-ReportLabel 'Registrerade programposter: {0}. Samma program kan förekomma flera gånger.') -f $apps.Applications.Count)) } }
@@ -579,6 +650,13 @@ if ($Format -eq 'Excel') {
                 if ($drivers) {
                     $notes.Add(((Get-ReportLabel 'Enhetsinsamling: {0}; drivrutinsinsamling: {1}.') -f (ConvertTo-ReportText $drivers.DeviceLookupStatus), (ConvertTo-ReportText $drivers.DriverLookupStatus)))
                     $notes.Add((Get-ReportLabel 'Ett gammalt drivrutinsdatum betyder inte att en uppdatering behövs. Andra problemkoder än 28 innebär inte nödvändigtvis saknad drivrutin.'))
+                }
+            }
+            'Brandvägg' {
+                if ($firewall) {
+                    $notes.Add((Get-ReportLabel 'Aktiva värden är sammanslagna; källan för en enskild profilinställning kan inte fastställas här. RSOP visar grupprinciper, inte nödvändigtvis MDM. Tom RSOP bevisar inte lokala inställningar.'))
+                    $notes.Add((Get-ReportLabel 'Reglerna avser ActiveStore. Portar, adresser, program och tjänster ingår inte; regler som inte ingår i ActiveStore visas inte.'))
+                    $notes.Add(((Get-ReportLabel 'Regelinsamling: {0}') -f (ConvertTo-ReportText $firewall.RuleLookupStatus)))
                 }
             }
             'Grupprinciper' {
@@ -603,7 +681,7 @@ $html = @"
 <style>
 :root{font-family:Segoe UI,Arial,sans-serif;color:#17233a;background:#f3f6fa}body{margin:0}header{background:#173655;color:white;padding:2rem max(1.5rem,calc((100% - 1200px)/2))}header h1{margin:0 0 .4rem}main{max-width:1200px;margin:auto;padding:1.5rem}nav{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.5rem}nav a{background:#fff;color:#174e77;text-decoration:none;padding:.55rem .8rem;border-radius:.4rem;border:1px solid #d5dfeb}section{background:white;border:1px solid #dce5ef;border-radius:.6rem;padding:1.25rem 1.5rem;margin:1rem 0;box-shadow:0 2px 6px #152b4010}h2{margin-top:0;color:#173655}h3{margin-bottom:.5rem}p,li{line-height:1.5}.muted{color:#59697a}.warning{background:#fff5da;border-left:4px solid #d28a16;padding:.8rem 1rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #e5ebf1;overflow-wrap:anywhere}th{background:#eef3f8}details{margin:1rem 0}summary{cursor:pointer;color:#175a88;font-weight:600}footer{color:#59697a;font-size:.85rem;margin:1.5rem 0}@media print{nav{display:none}details{display:block}section{break-inside:avoid}body{background:white}}
 </style></head><body><header><h1>$(Get-ReportLabel 'Felsökningsrapport')</h1><div>$(ConvertTo-ReportHtml $titleName) · $(Get-ReportLabel 'Källa:') $(ConvertTo-ReportHtml $zipFile.Name)</div></header>
-<main><nav><a href="#overview">$(Get-ReportLabel 'Översikt')</a><a href="#computer">$(Get-ReportLabel 'Dator')</a><a href="#applications">$(Get-ReportLabel 'Program')</a><a href="#profiles">$(Get-ReportLabel 'Profiler')</a><a href="#wifi">Wi-Fi</a><a href="#updates">$(Get-ReportLabel 'Uppdateringar')</a><a href="#drivers">$(Get-ReportLabel 'Drivrutiner')</a><a href="#policy">$(Get-ReportLabel 'Grupprinciper')</a></nav>
+<main><nav><a href="#overview">$(Get-ReportLabel 'Översikt')</a><a href="#computer">$(Get-ReportLabel 'Dator')</a><a href="#applications">$(Get-ReportLabel 'Program')</a><a href="#profiles">$(Get-ReportLabel 'Profiler')</a><a href="#wifi">Wi-Fi</a><a href="#updates">$(Get-ReportLabel 'Uppdateringar')</a><a href="#drivers">$(Get-ReportLabel 'Drivrutiner')</a><a href="#firewall">$(Get-ReportLabel 'Brandvägg')</a><a href="#policy">$(Get-ReportLabel 'Grupprinciper')</a></nav>
 <section id="overview"><h2>$(Get-ReportLabel 'Att uppmärksamma')</h2>$attentionHtml</section>
 $($sections -join "`n")
 <footer>$(Get-ReportLabel 'Sammanfattningen bygger enbart på rapporterna i arkivet. Saknade uppgifter är inte bevis för att problem saknas. Hantera rapporten som känslig information.')</footer></main></body></html>

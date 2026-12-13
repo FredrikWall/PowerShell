@@ -1,6 +1,7 @@
 . "$PSScriptRoot\TroubleshootingNetworkUpdates.ps1"
 . "$PSScriptRoot\TroubleshootingDrivers.ps1"
 . "$PSScriptRoot\TroubleshootingGroupPolicy.ps1"
+. "$PSScriptRoot\TroubleshootingOfficeFirewall.ps1"
 
 function Get-TroubleshootingCommon {
     $collectedAt = [DateTime]::UtcNow
@@ -141,6 +142,7 @@ function Get-TroubleshootingCommon {
                 }
             })
         }
+        Office = Get-TroubleshootingOffice
         Hardware = [PSCustomObject]@{
             Manufacturer = if ($computerSystem) { $computerSystem.Manufacturer } else { $null }
             Model = if ($computerSystem) { $computerSystem.Model } else { $null }
@@ -630,28 +632,31 @@ function New-TroubleshootingArchive {
     $updatesPath = Join-Path $tempDirectory 'WindowsUpdates.json'
     $commonPath = Join-Path $tempDirectory 'Common.json'
     $driversPath = Join-Path $tempDirectory 'Drivers.json'
+    $firewallPath = Join-Path $tempDirectory 'Firewall.json'
     $groupPolicyPath = Join-Path $tempDirectory 'GroupPolicy.json'
     $computerPolicyPath = Join-Path $tempDirectory 'GroupPolicyComputer.html'
     $userPolicyPath = Join-Path $tempDirectory 'GroupPolicyUser.html'
     $tempArchivePath = Join-Path $tempDirectory 'report.zip'
 
     try {
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Applications (1/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Applications (1/9)'
         $applications = @(Get-TroubleshootingApplications)
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'User profiles and profile sizes (2/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'User profiles and profile sizes (2/9)'
         $profiles = Get-TroubleshootingProfiles
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Wi-Fi (3/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Wi-Fi (3/9)'
         $wifi = Get-TroubleshootingWifi
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Windows Update (4/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Windows Update (4/9)'
         $updates = Get-TroubleshootingWindowsUpdates
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Computer information (5/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Computer information (5/9)'
         $common = Get-TroubleshootingCommon
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Devices and drivers (6/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Devices and drivers (6/9)'
         $drivers = Get-TroubleshootingDrivers
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Group Policy (7/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Firewall (7/9)'
+        $firewall = Get-TroubleshootingFirewall
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Group Policy (8/9)'
         $null = New-Item -ItemType Directory -Path $tempDirectory -ErrorAction Stop
         $groupPolicy = Get-TroubleshootingGroupPolicy -Directory $tempDirectory -PolicyUser $PolicyUser
-        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Creating ZIP archive (8/8)'
+        Write-Progress -Activity 'Collecting troubleshooting information' -Status 'Creating ZIP archive (9/9)'
         $applicationsReport = [PSCustomObject]@{
             SchemaVersion  = 1
             ComputerName   = $env:COMPUTERNAME
@@ -665,8 +670,9 @@ function New-TroubleshootingArchive {
         $updates | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $updatesPath -Encoding UTF8 -ErrorAction Stop
         $common | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $commonPath -Encoding UTF8 -ErrorAction Stop
         $drivers | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $driversPath -Encoding UTF8 -ErrorAction Stop
+        $firewall | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $firewallPath -Encoding UTF8 -ErrorAction Stop
         $groupPolicy | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $groupPolicyPath -Encoding UTF8 -ErrorAction Stop
-        $archiveFiles = @($applicationsPath, $profilesPath, $wifiPath, $updatesPath, $commonPath, $driversPath, $groupPolicyPath)
+        $archiveFiles = @($applicationsPath, $profilesPath, $wifiPath, $updatesPath, $commonPath, $driversPath, $firewallPath, $groupPolicyPath)
         if ($groupPolicy.Computer.Status -eq 'Available') { $archiveFiles += $computerPolicyPath }
         if ($groupPolicy.User.Status -eq 'Available') { $archiveFiles += $userPolicyPath }
         Compress-Archive -LiteralPath $archiveFiles -DestinationPath $tempArchivePath -ErrorAction Stop
@@ -692,6 +698,9 @@ function New-TroubleshootingArchive {
         }
         if (Test-Path -LiteralPath $driversPath) {
             Remove-Item -LiteralPath $driversPath -ErrorAction Stop
+        }
+        if (Test-Path -LiteralPath $firewallPath) {
+            Remove-Item -LiteralPath $firewallPath -ErrorAction Stop
         }
         if (Test-Path -LiteralPath $groupPolicyPath) {
             Remove-Item -LiteralPath $groupPolicyPath -ErrorAction Stop

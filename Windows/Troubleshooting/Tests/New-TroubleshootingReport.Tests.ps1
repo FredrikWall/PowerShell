@@ -34,15 +34,77 @@ Describe 'New-TroubleshootingReport' {
                 Hardware = @{ Manufacturer = 'Vendor'; Model = 'Model'; Storage = @(@{ Drive = 'C:'; SizeGiB = 100; FreeGiB = 25 }); Processors = @(); VideoControllers = @() }
                 Security = @{ AntivirusLookupStatus = 'Available'; AntivirusProducts = @(@{ Name = 'AV'; DefinitionStatus = 'OutOfDate' }) }
                 NetworkAdapters = @(@{ Name = 'Ethernet'; IpAddresses = @('192.0.2.1'); MacAddress = '00-11' })
+                Office = @{ LookupStatus = 'Detected'; Products = 'O365ProPlusRetail'; Version = '16.0.1'; UpdateChannel = 'Monthly Enterprise Channel'; UpdateChannelRaw = 'http://example.test/channel' }
             }
             'Applications.json' = ConvertTo-TestJson @{ SchemaVersion = 1; Applications = @(@{ DisplayName = 'App & One'; Scope = 'Computer'; DisplayVersion = '2.0' }) }
             'Profiles.json' = ConvertTo-TestJson @{ SchemaVersion = 1; AccountLookupStatus = 'Available'; LastLogonLookupStatus = 'Available'; Profiles = @(@{ UserName = 'PC\Admin'; SID = 'S-1-5-21-1'; LastLogonUtc = '2026-01-02T00:00:00Z'; Disabled = $false }) }
             'Wifi.json' = ConvertTo-TestJson @{ SchemaVersion = 1; Errors = @(); Interfaces = @(@{ InterfaceName = 'Wi-Fi'; State = 'Connected'; ConnectedSsid = 'Office'; SignalPercent = 80; Profiles = @() }) }
             'WindowsUpdates.json' = ConvertTo-TestJson @{ SchemaVersion = 1; Errors = @(); RebootIndicators = @{ WindowsUpdate = $true; ComponentBasedServicing = $false }; LastSuccess = @{ Install = @{ LastSuccessTime = '2026-02-01' } }; Services = @(); RecentHistory = @(@{ Title = 'Update'; Result = 'Failed' }) }
             'Drivers.json' = ConvertTo-TestJson @{ SchemaVersion = 1; Errors = @(); DeviceLookupStatus = 'Available'; DriverLookupStatus = 'Available'; Devices = @(@{ Name = 'Device'; InstanceId = 'PCI\TEST'; ProblemCode = 28; MissingDriver = $true; Drivers = @(@{ Version = '1.2'; Date = '2020-01-01'; AgeDays = 2192 }) }) }
+            'Firewall.json' = ConvertTo-TestJson @{ SchemaVersion = 1; Errors = @(); RuleLookupStatus = 'Available'; Stores = @(@{ Store = 'ActiveStore'; Status = 'Available'; Profiles = @(@{ Name = 'Domain'; Enabled = 'True' }) }, @{ Store = 'RSOP'; Status = 'NoData'; Profiles = @() }); Rules = @(@{ Name = 'rule1'; DisplayName = 'Rule & one'; PolicyStoreSourceType = 'GroupPolicy'; PolicyStoreSource = 'contoso\policy' }) }
             'GroupPolicy.json' = ConvertTo-TestJson @{ SchemaVersion = 1; PolicyUser = 'CONTOSO\User'; Computer = @{ Status = 'Available'; Report = 'GroupPolicyComputer.html' }; User = @{ Status = 'Unavailable'; Error = 'No policy data' } }
             'GroupPolicyComputer.html' = '<html>computer report</html>'
         }
+    }
+
+    It 'shows Office and firewall details in Swedish and English without changing the ZIP' -TestCases @(
+        @{ Language = 'sv'; Heading = 'Brandvägg'; Channel = 'Rapporterad uppdateringskanal' }
+        @{ Language = 'en'; Heading = 'Firewall'; Channel = 'Reported update channel' }
+    ) {
+        param ($Language, $Heading, $Channel)
+        New-TestReportArchive -Path $archivePath -Entries $entries
+        $hashBefore = (Get-FileHash -LiteralPath $archivePath).Hash
+        $file = & $scriptPath -ArchivePath $archivePath -Offline -Language $Language
+        $html = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+        $html | Should -Match $Heading
+        $html | Should -Match $Channel
+        $html | Should -Match 'Monthly Enterprise Channel'
+        $html | Should -Match 'Rule &amp; one'
+        $html | Should -Match 'GroupPolicy'
+        $html | Should -Match 'contoso\\policy'
+        $html | Should -Match 'NoData'
+        (Get-FileHash -LiteralPath $archivePath).Hash | Should -Be $hashBefore
+    }
+
+    It 'reports missing firewall data from older archives rather than treating it as healthy' {
+        $entries.Remove('Firewall.json')
+        New-TestReportArchive -Path $archivePath -Entries $entries
+        $file = & $scriptPath -ArchivePath $archivePath -Offline
+        $html = [System.Net.WebUtility]::HtmlDecode((Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8))
+        $html | Should -Match 'Firewall.json saknas'
+    }
+
+    It 'displays the exact Office version and original build from an existing ZIP' -TestCases @(
+        @{ Language = 'sv'; Label = 'Office-version \(Microsoft 365 Apps\)' }
+        @{ Language = 'en'; Label = 'Office version \(Microsoft 365 Apps\)' }
+    ) {
+        param ($Language, $Label)
+        $common = $entries['Common.json'] | ConvertFrom-Json
+        $common.Office.Version = '16.0.20625.20206'
+        $entries['Common.json'] = ConvertTo-TestJson $common
+        Mock Invoke-WebRequest {
+            [PSCustomObject]@{ Content = '<table><tr><th>Year</th><th>Release Date</th><th>Current Channel</th></tr><tr><td>2026</td><td>December 8</td><td><a href="release">Version 2611 (Build 20625.20206)</a></td></tr></table>' }
+        }
+        New-TestReportArchive -Path $archivePath -Entries $entries
+        $before = (Get-FileHash -LiteralPath $archivePath).Hash
+        $file = & $scriptPath -ArchivePath $archivePath -Language $Language
+        $html = [System.Net.WebUtility]::HtmlDecode((Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8))
+        $html | Should -Match "$Label</td><td>2611</td>"
+        $html | Should -Match '16\.0\.20625\.20206'
+        $html | Should -Match 'update-history-microsoft365-apps-by-date'
+        (Get-FileHash -LiteralPath $archivePath).Hash | Should -Be $before
+    }
+
+    It 'keeps the Office build and explains an unavailable version lookup' {
+        $common = $entries['Common.json'] | ConvertFrom-Json
+        $common.Office.Version = '16.0.20625.20206'
+        $entries['Common.json'] = ConvertTo-TestJson $common
+        Mock Invoke-WebRequest { throw 'Network unavailable' }
+        New-TestReportArchive -Path $archivePath -Entries $entries
+        $file = & $scriptPath -ArchivePath $archivePath -Language en
+        $html = [System.Net.WebUtility]::HtmlDecode((Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8))
+        $html | Should -Match 'Office version lookup failed: Network unavailable'
+        $html | Should -Match '16\.0\.20625\.20206'
     }
 
     It 'summarizes each report, preserves source limitations and escapes HTML' {
@@ -409,7 +471,7 @@ Describe 'New-TroubleshootingReport' {
                 try { $sheet.Name }
                 finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($sheet) }
             }
-            $names -join '|' | Should -Be 'Översikt|Dator|Program|Profiler|Wi-Fi|Windows Update|Drivrutiner|Grupprinciper'
+            $names -join '|' | Should -Be 'Översikt|Dator|Program|Profiler|Wi-Fi|Windows Update|Drivrutiner|Brandvägg|Grupprinciper'
             $sheet = $sheets.Item('Program')
             $range = $null
             $formulaCell = $null
@@ -444,6 +506,7 @@ Describe 'New-TroubleshootingReport' {
                 $diskRow | Should -Not -BeNullOrEmpty
                 $values[$diskRow, 2] | Should -BeOfType ([double])
                 $values[$diskRow, 2] | Should -Be 100
+                @($values | ForEach-Object { $_ }) | Should -Contain 'Monthly Enterprise Channel'
             }
             finally {
                 if ($range) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($range) }
@@ -454,6 +517,7 @@ Describe 'New-TroubleshootingReport' {
                 @{ Name = 'Profiler'; Value = 'PC\Admin' }
                 @{ Name = 'Windows Update'; Value = 'Update' }
                 @{ Name = 'Drivrutiner'; Value = 'Device' }
+                @{ Name = 'Brandvägg'; Value = 'contoso\policy' }
                 @{ Name = 'Grupprinciper'; Value = 'No policy data' }
             )) {
                 $sheet = $sheets.Item($check.Name)
@@ -494,8 +558,14 @@ Describe 'New-TroubleshootingReport' {
             Set-ItResult -Skipped -Because 'Microsoft Excel is not installed.'
             return
         }
+        $common = $entries['Common.json'] | ConvertFrom-Json
+        $common.Office.Version = '16.0.20625.20206'
+        $entries['Common.json'] = ConvertTo-TestJson $common
+        Mock Invoke-WebRequest {
+            [PSCustomObject]@{ Content = '<table><tr><th>Year</th><th>Release Date</th><th>Current Channel</th></tr><tr><td>2026</td><td>December 8</td><td><a href="release">Version 2611 (Build 20625.20206)</a></td></tr></table>' }
+        }
         New-TestReportArchive -Path $archivePath -Entries $entries
-        $file = & $scriptPath -ArchivePath $archivePath -Format Excel -Language en -Offline
+        $file = & $scriptPath -ArchivePath $archivePath -Format Excel -Language en
         $excel = $null
         $books = $null
         $book = $null
@@ -513,12 +583,14 @@ Describe 'New-TroubleshootingReport' {
                 try { $sheet.Name }
                 finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($sheet) }
             }
-            $names -join '|' | Should -Be 'Overview|Computer|Applications|Profiles|Wi-Fi|Windows Update|Drivers|Group Policy'
+            $names -join '|' | Should -Be 'Overview|Computer|Applications|Profiles|Wi-Fi|Windows Update|Drivers|Firewall|Group Policy'
             foreach ($check in @(
+                @{ Name = 'Computer'; Value = '2611'; Filter = $false }
                 @{ Name = 'Applications'; Value = 'Publisher'; Filter = $true }
                 @{ Name = 'Profiles'; Value = 'Last sign-in UTC'; Filter = $true }
                 @{ Name = 'Wi-Fi'; Value = 'Saved networks: Wi-Fi'; Filter = $false }
                 @{ Name = 'Drivers'; Value = 'All devices'; Filter = $true }
+                @{ Name = 'Firewall'; Value = 'GroupPolicy'; Filter = $true }
                 @{ Name = 'Group Policy'; Value = 'No policy data'; Filter = $false }
             )) {
                 $sheet = $sheets.Item($check.Name)

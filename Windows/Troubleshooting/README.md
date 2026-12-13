@@ -82,13 +82,46 @@ the workbook. Excel is not needed for the default HTML report. The workbook
 is written next to the ZIP as `.xlsx`, or to the file or existing directory
 specified by `-OutputPath`; existing files are never overwritten. The workbook
 contains separate sheets for the overview and each report section, with
-filters for programs, profiles and the complete device list. Text from the
+filters for programs, profiles, the complete device list and firewall rules. Text from the
 archive is written as literal text, not Excel formulas. Numbers are stored as
 numeric cells where possible; very large numbers and displayed timestamps
 remain text to avoid losing precision or time-zone context. Missing reports and
 collection failures are shown in the workbook. The original ZIP is unchanged.
 As with the HTML report, the complete Group Policy settings are only in the
 original HTML reports in the ZIP. Handle the workbook as sensitive information.
+
+## Office and firewall inventory
+
+Common information includes Office Click-to-Run product IDs, version,
+architecture and the update channel reported by `UpdateChannel`. Known Microsoft
+channel URLs are named; unknown URLs are retained rather than guessed. The
+reported channel can differ from the installed build during a channel change.
+`CDNBaseUrl` is also retained separately. No Click-to-Run product detected does
+not prove Office is absent: older MSI installations and other installation
+types are not covered, and product IDs can include Visio or Project.
+
+The readable report also looks up the exact Office build in Microsoft's
+Microsoft 365 Apps release history and displays the matching version, such as
+2611, alongside the original build. This history covers published Microsoft 365
+Apps releases; other Office editions and preview builds might not be listed.
+If the build is missing, unrecognized, ambiguous, or the lookup fails, no
+version is guessed. `-Offline` skips this lookup as well as the Windows lookup.
+Only the public Microsoft page is requested, without sending inventory details;
+the existing ZIP is not changed and can be reused for this lookup.
+
+`Firewall.json` contains profile settings from ActiveStore (effective merged
+settings), PersistentStore (local persistent settings), and RSOP (resultant
+Group Policy), with an independent status and error for each. An empty RSOP
+does not prove settings are local; these cmdlets do not identify the source of
+each effective profile setting. The inventory includes ActiveStore rules and
+their original source type and source, including non-GPO sources. It does not
+include rules excluded from ActiveStore or rule conditions such as ports,
+addresses, applications and services. The Excel firewall rules can be filtered.
+Failures are shown rather than treated as empty or healthy results.
+
+Older ZIPs need to be collected again for Office and firewall information.
+Firewall rules, policy sources and other inventory can be sensitive; transfer
+and store the ZIP and generated reports securely.
 
 The overview calls out reported problems and collection failures; each section
 also has details. Missing or unsupported reports are identified explicitly,

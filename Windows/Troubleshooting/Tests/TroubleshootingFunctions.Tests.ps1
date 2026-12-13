@@ -514,6 +514,66 @@ Describe 'Get-TroubleshootingCommon' {
     }
 }
 
+Describe 'Office and firewall collection' {
+    It 'maps the reported Office channel and retains the original registry value' {
+        Mock Get-TroubleshootingRegistryValues {
+            [PSCustomObject]@{ ProductReleaseIds = 'O365ProPlusRetail'; VersionToReport = '16.0.1234.5'; Platform = 'x64'; UpdateChannel = 'http://officecdn.microsoft.com/pr/55336b82-a18d-4dd6-b5f6-9e5095c314a6' }
+        }
+        $office = Get-TroubleshootingOffice
+        $office.LookupStatus | Should -Be 'Detected'
+        $office.Version | Should -Be '16.0.1234.5'
+        $office.UpdateChannel | Should -Be 'Monthly Enterprise Channel'
+        $office.UpdateChannelRaw | Should -Match '55336b82'
+    }
+
+    It 'does not guess absent or unknown Office channels or hide lookup errors' {
+        Mock Get-TroubleshootingRegistryValues { [PSCustomObject]@{ ProductReleaseIds = 'Other'; UpdateChannel = 'https://example.test/unknown' } }
+        $office = Get-TroubleshootingOffice
+        $office.UpdateChannel | Should -BeNullOrEmpty
+        $office.UpdateChannelRaw | Should -Be 'https://example.test/unknown'
+        Mock Get-TroubleshootingRegistryValues { [PSCustomObject]@{} }
+        (Get-TroubleshootingOffice).LookupStatus | Should -Be 'NotDetected'
+        Mock Get-TroubleshootingRegistryValues { throw 'registry denied' }
+        $office = Get-TroubleshootingOffice
+        $office.LookupStatus | Should -Be 'Unavailable'
+        $office.Error | Should -Match 'registry denied'
+    }
+
+    It 'keeps active, local and policy profiles separate and retains rule sources' {
+        Mock Get-NetFirewallProfile {
+            if ($PolicyStore -eq 'RSOP') { return }
+            [PSCustomObject]@{ Name = 'Domain'; Enabled = if ($PolicyStore -eq 'ActiveStore') { 'True' } else { 'False' }; DefaultInboundAction = 'Block' }
+        }
+        Mock Get-NetFirewallRule {
+            [PSCustomObject]@{ Name = 'local'; DisplayName = 'Local rule'; PolicyStoreSourceType = 'Local'; PolicyStoreSource = 'PersistentStore' }
+            [PSCustomObject]@{ Name = 'gpo'; DisplayName = 'Policy rule'; PolicyStoreSourceType = 'GroupPolicy'; PolicyStoreSource = 'domain.example\policy' }
+            [PSCustomObject]@{ Name = 'other'; PolicyStoreSourceType = 'MDM'; PolicyStoreSource = 'provider' }
+        }
+        $result = Get-TroubleshootingFirewall
+        $result.Stores[0].Profiles[0].Enabled | Should -Be 'True'
+        $result.Stores[1].Profiles[0].Enabled | Should -Be 'False'
+        $result.Stores[2].Status | Should -Be 'NoData'
+        $result.Rules.Count | Should -Be 3
+        $result.Rules[1].PolicyStoreSource | Should -Be 'domain.example\policy'
+        $result.Rules[2].PolicyStoreSourceType | Should -Be 'MDM'
+        Should -Invoke Get-NetFirewallRule -ParameterFilter { $PolicyStore -eq 'ActiveStore' -and $TracePolicyStore }
+    }
+
+    It 'reports independent firewall lookup failures' {
+        Mock Get-NetFirewallProfile {
+            if ($PolicyStore -eq 'PersistentStore') { throw 'profile denied' }
+            [PSCustomObject]@{ Name = 'Private'; Enabled = 'True' }
+        }
+        Mock Get-NetFirewallRule { throw 'rules denied' }
+        $result = Get-TroubleshootingFirewall
+        $result.Stores[0].Status | Should -Be 'Available'
+        $result.Stores[1].Status | Should -Be 'Unavailable'
+        $result.RuleLookupStatus | Should -Be 'Unavailable'
+        $result.Errors -join ' ' | Should -Match 'profile denied'
+        $result.Errors -join ' ' | Should -Match 'rules denied'
+    }
+}
+
 Describe 'Get-TroubleshootingDrivers' {
     BeforeEach {
         Mock Get-PnpDevice {
@@ -648,6 +708,7 @@ Describe 'Get-TroubleshootingGroupPolicy' {
 
 Describe 'New-TroubleshootingArchive' {
     BeforeEach {
+        Mock Get-TroubleshootingFirewall { [PSCustomObject]@{ SchemaVersion = 1; Stores = @(); Rules = @(); Errors = @() } }
         Mock Get-TroubleshootingWifi { [PSCustomObject]@{ SchemaVersion = 1; Interfaces = @(); Errors = @() } }
         Mock Get-TroubleshootingWindowsUpdates { [PSCustomObject]@{ SchemaVersion = 1; RecentHistory = @(); Errors = @() } }
         Mock Get-TroubleshootingDrivers {
@@ -725,6 +786,8 @@ Describe 'New-TroubleshootingArchive' {
         $driverReport.Devices -is [array] | Should -BeTrue
         $driverReport.Devices[0].ProblemCode | Should -Be 28
         $driverReport.Devices[0].MissingDriver | Should -BeTrue
+        $firewallReport = Get-Content -LiteralPath (Join-Path $expanded 'Firewall.json') -Raw | ConvertFrom-Json
+        $firewallReport.Rules -is [array] | Should -BeTrue
         $policyReport = Get-Content -LiteralPath (Join-Path $expanded 'GroupPolicy.json') -Raw | ConvertFrom-Json
         $policyReport.PolicyUser | Should -Be 'CONTOSO\EndUser'
         $policyReport.Computer.Status | Should -Be 'Available'
@@ -732,7 +795,7 @@ Describe 'New-TroubleshootingArchive' {
         Test-Path -LiteralPath (Join-Path $expanded 'GroupPolicyComputer.html') | Should -BeTrue
         Test-Path -LiteralPath (Join-Path $expanded 'GroupPolicyUser.html') | Should -BeFalse
         Should -Invoke Get-TroubleshootingGroupPolicy -Times 1 -ParameterFilter { $PolicyUser -eq 'CONTOSO\EndUser' }
-        foreach ($stage in @('Applications (1/8)', 'User profiles and profile sizes (2/8)', 'Wi-Fi (3/8)', 'Windows Update (4/8)', 'Computer information (5/8)', 'Devices and drivers (6/8)', 'Group Policy (7/8)', 'Creating ZIP archive (8/8)')) {
+        foreach ($stage in @('Applications (1/9)', 'User profiles and profile sizes (2/9)', 'Wi-Fi (3/9)', 'Windows Update (4/9)', 'Computer information (5/9)', 'Devices and drivers (6/9)', 'Firewall (7/9)', 'Group Policy (8/9)', 'Creating ZIP archive (9/9)')) {
             Should -Invoke Write-Progress -Times 1 -Exactly -ParameterFilter { $Status -eq $stage -and -not $Completed }
         }
         Should -Invoke Write-Progress -Times 1 -Exactly -ParameterFilter { $Completed }
@@ -745,7 +808,7 @@ Describe 'New-TroubleshootingArchive' {
         { New-TroubleshootingArchive -OutputDirectory $output } | Should -Throw '*collection failed*'
         @(Get-ChildItem -LiteralPath $output).Count | Should -Be 0
         Should -Invoke Write-Progress -Times 1 -Exactly -ParameterFilter { $Completed }
-        Should -Invoke Write-Progress -Times 0 -ParameterFilter { $Status -eq 'User profiles and profile sizes (2/8)' }
+        Should -Invoke Write-Progress -Times 0 -ParameterFilter { $Status -eq 'User profiles and profile sizes (2/9)' }
     }
 
     It 'includes both policy reports when both scopes succeed' {

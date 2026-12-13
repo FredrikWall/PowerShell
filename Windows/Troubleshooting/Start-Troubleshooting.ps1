@@ -5,7 +5,7 @@
 .DESCRIPTION
     Inventories machine-wide and per-user applications from uninstall registry
     keys, including profiles that are not currently loaded, and collects user
-    profile, Wi-Fi, Windows Update, basic computer, and device driver
+    profile, Wi-Fi, Windows Update, computer, Office, device driver and firewall
     information, plus computer and user Group Policy results. Returns the archive.
 .PARAMETER OutputDirectory
     Existing directory in which to create the ZIP archive. Defaults to the

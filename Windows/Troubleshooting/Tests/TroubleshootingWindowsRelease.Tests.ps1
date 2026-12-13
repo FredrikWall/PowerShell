@@ -1,5 +1,45 @@
 ﻿BeforeAll {
     . "$PSScriptRoot\..\Private\TroubleshootingWindowsRelease.ps1"
+    . "$PSScriptRoot\..\Private\TroubleshootingOfficeRelease.ps1"
+}
+
+Describe 'Get-TroubleshootingOfficeRelease' {
+    BeforeEach {
+        $script:officeHistory = '<table><tr><th>Year</th><th>Release Date</th><th>Current Channel</th></tr><tr><td>2026</td><td>December 8</td><td><a href="release">Version 2611 (Build 20625.20206)</a><a href="another">Version 2610 (Build 20527.20206)</a></td></tr></table>'
+        Mock Invoke-WebRequest { [PSCustomObject]@{ Content = $script:officeHistory } }
+    }
+
+    It 'matches the complete Office build and accepts identical repeated entries' {
+        $script:officeHistory += $script:officeHistory
+        $result = Get-TroubleshootingOfficeRelease -Build '16.0.20625.20206'
+        $result.Status | Should -Be 'Available'
+        $result.Version | Should -Be '2611'
+        Should -Invoke Invoke-WebRequest -Times 1 -ParameterFilter { $Uri -eq 'https://learn.microsoft.com/en-us/officeupdates/update-history-microsoft365-apps-by-date' }
+    }
+
+    It 'does not guess for missing revisions or conflicting versions' {
+        (Get-TroubleshootingOfficeRelease -Build '16.0.20625.20207').Status | Should -Be 'NotFound'
+        $script:officeHistory = $script:officeHistory.Replace('Version 2610 (Build 20527.20206)', 'Version 2610 (Build 20625.20206)')
+        $result = Get-TroubleshootingOfficeRelease -Build '16.0.20625.20206'
+        $result.Status | Should -Be 'Ambiguous'
+        $result.Version | Should -BeNullOrEmpty
+    }
+
+    It 'reports changed layouts and network failures explicitly' {
+        $script:officeHistory = '<html>changed layout</html>'
+        (Get-TroubleshootingOfficeRelease -Build '16.0.20625.20206').Status | Should -Be 'InvalidHistory'
+        Mock Invoke-WebRequest { throw 'Network unavailable' }
+        $result = Get-TroubleshootingOfficeRelease -Build '16.0.20625.20206'
+        $result.Status | Should -Be 'Failed'
+        $result.Error | Should -Match 'Network unavailable'
+    }
+
+    It 'does not request the page offline or for missing or invalid builds' {
+        (Get-TroubleshootingOfficeRelease -Build '16.0.20625.20206' -Offline).Status | Should -Be 'Offline'
+        (Get-TroubleshootingOfficeRelease -Build '17.0.20625.20206').Status | Should -Be 'InvalidBuild'
+        (Get-TroubleshootingOfficeRelease -Build '').Status | Should -Be 'Unavailable'
+        Should -Invoke Invoke-WebRequest -Times 0
+    }
 }
 
 Describe 'Get-TroubleshootingWindowsRelease' {
