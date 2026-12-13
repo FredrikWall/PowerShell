@@ -39,6 +39,8 @@ The application uses Windows Presentation Foundation (WPF) and includes:
 - Windows PowerShell 5.1 or later with WPF support
 - Windows Installer for reading MSI packages
 
+## Screenshot
+![Application Information Tool - WPF Edition](https://github.com/FredrikWall/PowerShell/blob/master/?raw=true)
 ## How to Use
 
 ### Quick Start
