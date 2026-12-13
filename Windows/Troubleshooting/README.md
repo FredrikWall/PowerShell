@@ -256,6 +256,8 @@ available. These are maintained by Automatic Updates and may differ from the
 time shown in Windows Settings. Legacy
 registry-based detection/download/installation times are also included when
 available. Existing archives must be recollected to include the new API times.
+The readable report shows a download row only when a legacy download time is
+available; search and installation remain visible even when their times are missing.
 The report also contains reboot
 indicators, and up to 50 recent Windows Update Agent history entries. History
 contains attempts as well as successful installations. The reboot indicators

@@ -207,6 +207,30 @@ Describe 'New-TroubleshootingReport' {
         $text | Should -Not -Match '2026-02-01'
     }
 
+    It 'only shows a download row when a download timestamp is available in <Language>' -TestCases @(
+        @{ Language = 'sv'; DownloadLabel = 'Nedladdning'; SearchLabel = 'Sökning'; SourceLabel = 'Äldre registervärde' }
+        @{ Language = 'en'; DownloadLabel = 'Download'; SearchLabel = 'Search'; SourceLabel = 'Legacy registry value' }
+    ) {
+        param ($Language, $DownloadLabel, $SearchLabel, $SourceLabel)
+        $updates = $entries['WindowsUpdates.json'] | ConvertFrom-Json
+        $updates.LastSuccess | Add-Member -NotePropertyName Download -NotePropertyValue ([PSCustomObject]@{ LastSuccessTime = ' ' })
+        $entries['WindowsUpdates.json'] = ConvertTo-TestJson $updates
+        New-TestReportArchive -Path $archivePath -Entries $entries
+        $file = & $scriptPath -ArchivePath $archivePath -Language $Language -Offline
+        $text = [System.Net.WebUtility]::HtmlDecode((Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8))
+        $text | Should -Not -Match "<td>$DownloadLabel</td>"
+        $text | Should -Match "<td>$SearchLabel</td>"
+        $text | Should -Match '<td>Installation</td>'
+
+        $updates.LastSuccess.Download.LastSuccessTime = '2026-02-02T03:04:05Z'
+        $entries['WindowsUpdates.json'] = ConvertTo-TestJson $updates
+        $archiveWithDownload = Join-Path $TestDrive "$([guid]::NewGuid().ToString('N')).zip"
+        New-TestReportArchive -Path $archiveWithDownload -Entries $entries
+        $file = & $scriptPath -ArchivePath $archiveWithDownload -Language $Language -Offline
+        $text = [System.Net.WebUtility]::HtmlDecode((Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8))
+        $text | Should -Match "<td>$DownloadLabel</td><td>2026-02-02 03:04</td><td>$SourceLabel</td>"
+    }
+
     It 'formats timestamps without changing offsets or date-like text in other fields' {
         $entries['Common.json'] = $entries['Common.json'] -replace '2026-01-01T10:00:00Z', '2026-01-01T10:00:39.1234567Z'
         $entries['WindowsUpdates.json'] = ConvertTo-TestJson @{
@@ -527,6 +551,7 @@ Describe 'New-TroubleshootingReport' {
                     $values = $range.Value2
                     $allValues = @($values | ForEach-Object { $_ })
                     $allValues | Should -Contain $check.Value
+                    if ($check.Name -eq 'Windows Update') { $allValues | Should -Not -Contain 'Nedladdning' }
                 }
                 finally {
                     if ($range) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($range) }
@@ -561,6 +586,9 @@ Describe 'New-TroubleshootingReport' {
         $common = $entries['Common.json'] | ConvertFrom-Json
         $common.Office.Version = '16.0.20625.20206'
         $entries['Common.json'] = ConvertTo-TestJson $common
+        $updates = $entries['WindowsUpdates.json'] | ConvertFrom-Json
+        $updates.LastSuccess | Add-Member -NotePropertyName Download -NotePropertyValue ([PSCustomObject]@{ LastSuccessTime = '2026-02-02T03:04:05Z' })
+        $entries['WindowsUpdates.json'] = ConvertTo-TestJson $updates
         Mock Invoke-WebRequest {
             [PSCustomObject]@{ Content = '<table><tr><th>Year</th><th>Release Date</th><th>Current Channel</th></tr><tr><td>2026</td><td>December 8</td><td><a href="release">Version 2611 (Build 20625.20206)</a></td></tr></table>' }
         }
@@ -589,6 +617,7 @@ Describe 'New-TroubleshootingReport' {
                 @{ Name = 'Applications'; Value = 'Publisher'; Filter = $true }
                 @{ Name = 'Profiles'; Value = 'Last sign-in UTC'; Filter = $true }
                 @{ Name = 'Wi-Fi'; Value = 'Saved networks: Wi-Fi'; Filter = $false }
+                @{ Name = 'Windows Update'; Value = 'Download'; Filter = $false }
                 @{ Name = 'Drivers'; Value = 'All devices'; Filter = $true }
                 @{ Name = 'Firewall'; Value = 'GroupPolicy'; Filter = $true }
                 @{ Name = 'Group Policy'; Value = 'No policy data'; Filter = $false }

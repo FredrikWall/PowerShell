@@ -467,7 +467,9 @@ if ($updates) {
     }
     $content += '<h3>' + (Get-ReportLabel 'Senast lyckade åtgärder') + '</h3>' + (New-ReportTable -Rows @(
         [PSCustomObject]@{ Action = (Get-ReportLabel 'Sökning'); Time = $searchTime; Source = $searchSource }
-        [PSCustomObject]@{ Action = (Get-ReportLabel 'Nedladdning'); Time = $updates.LastSuccess.Download.LastSuccessTime; Source = if ($updates.LastSuccess.Download.LastSuccessTime) { Get-ReportLabel 'Äldre registervärde' } else { $null } }
+        if (-not [string]::IsNullOrWhiteSpace([string]$updates.LastSuccess.Download.LastSuccessTime)) {
+            [PSCustomObject]@{ Action = (Get-ReportLabel 'Nedladdning'); Time = $updates.LastSuccess.Download.LastSuccessTime; Source = Get-ReportLabel 'Äldre registervärde' }
+        }
         [PSCustomObject]@{ Action = 'Installation'; Time = $installTime; Source = $installSource }
     ) -Columns ([ordered]@{
         'Åtgärd' = { param($r) $r.Action }; 'Tid' = { param($r) Format-ReportTimestamp $r.Time }; 'Källa' = { param($r) $r.Source }
