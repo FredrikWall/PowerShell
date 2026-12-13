@@ -14,6 +14,7 @@ system administration, application packaging, and test data generation.
 | [Internet](Internet/) | Public IP address lookup. |
 | [Mobicontrol](Mobicontrol/) | MobiControl Deployment Service restart script. |
 | [Names](Names/) | Name formatting and random test-name generation using `names.json`. |
+| [SCCM](SCCM/) | Configuration Manager device collection management. |
 | [Windows](Windows/) | Windows settings, computer information, temporary-file cleanup, and device rescans. |
 
 ### GUI tools
@@ -24,6 +25,7 @@ system administration, application packaging, and test data generation.
 | [EXE Application Information Tool](EXE%20Application%20Information%20Tool/) | Inspect EXE version information. |
 | [MSI Information Tool](MSI%20Information%20Tool/) | Inspect Windows Installer package properties. |
 | [Computer Information Tool](Windows/Get-ComputerInformation.ps1) | Display local computer, hardware, and security information. |
+| [AD Group Member Tool](Active%20Directory/Measure-ADGroupMembers.ps1) | Count direct members of an Active Directory group. |
 
 ### Examples and resources
 

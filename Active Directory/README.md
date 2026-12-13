@@ -23,6 +23,32 @@ Get-Help Get-LDAPComputer -Full
 Run this example from the repository root. Dot-source the corresponding file for
 each additional function.
 
+## Group member tool
+
+[`Measure-ADGroupMembers.ps1`](Measure-ADGroupMembers.ps1) opens a WPF tool for
+counting direct members of a group in the current domain:
+
+```powershell
+# From the repository root
+& '.\Active Directory\Measure-ADGroupMembers.ps1'
+
+# Swedish interface
+$Language = 'sv'
+& '.\Active Directory\Measure-ADGroupMembers.ps1' -Language $Language
+```
+
+The default language is English (`en`); use `-Language sv` for Swedish, or change
+the default value of `$Language` in the script. Select a group to count its
+members. Use **Refresh** to reload the group list, **Count again** to refresh the
+count, or **Copy** to copy the result. The list
+includes each group's distinguished name to distinguish groups with the same name.
+
+The count uses the LDAP `member` attribute: nested groups count as one member,
+and membership through a user's primary group is not included. The tool supports
+large groups through ranged retrieval. It needs Windows, WPF, an STA PowerShell
+session, and access to read groups in the current domain; it does not need the
+ActiveDirectory module.
+
 ## Functions
 
 ### Get Functions
