@@ -40,7 +40,7 @@ The application uses Windows Presentation Foundation (WPF) and includes:
 - Windows Installer for reading MSI packages
 
 ## Screenshot
-![Application Information Tool - WPF Edition](https://github.com/FredrikWall/PowerShell/blob/master/?raw=true)
+![Application Information Tool - WPF Edition](https://github.com/FredrikWall/PowerShell/blob/master/ApplicationInformationTool/Pictures/Screenshot%202026-12-13%20170618.png?raw=true)
 ## How to Use
 
 ### Quick Start
