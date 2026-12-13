@@ -674,18 +674,18 @@ if ($Format -eq 'Excel') {
     Get-Item -LiteralPath $outputFullPath -ErrorAction Stop
     return
 }
-$html = @"
-<!doctype html>
-<html lang="$Language"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$(Get-ReportLabel 'Felsökningsrapport') – $(ConvertTo-ReportHtml $titleName)</title>
-<style>
-:root{font-family:Segoe UI,Arial,sans-serif;color:#17233a;background:#f3f6fa}body{margin:0}header{background:#173655;color:white;padding:2rem max(1.5rem,calc((100% - 1200px)/2))}header h1{margin:0 0 .4rem}main{max-width:1200px;margin:auto;padding:1.5rem}nav{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.5rem}nav a{background:#fff;color:#174e77;text-decoration:none;padding:.55rem .8rem;border-radius:.4rem;border:1px solid #d5dfeb}section{background:white;border:1px solid #dce5ef;border-radius:.6rem;padding:1.25rem 1.5rem;margin:1rem 0;box-shadow:0 2px 6px #152b4010}h2{margin-top:0;color:#173655}h3{margin-bottom:.5rem}p,li{line-height:1.5}.muted{color:#59697a}.warning{background:#fff5da;border-left:4px solid #d28a16;padding:.8rem 1rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #e5ebf1;overflow-wrap:anywhere}th{background:#eef3f8}details{margin:1rem 0}summary{cursor:pointer;color:#175a88;font-weight:600}footer{color:#59697a;font-size:.85rem;margin:1.5rem 0}@media print{nav{display:none}details{display:block}section{break-inside:avoid}body{background:white}}
-</style></head><body><header><h1>$(Get-ReportLabel 'Felsökningsrapport')</h1><div>$(ConvertTo-ReportHtml $titleName) · $(Get-ReportLabel 'Källa:') $(ConvertTo-ReportHtml $zipFile.Name)</div></header>
-<main><nav><a href="#overview">$(Get-ReportLabel 'Översikt')</a><a href="#computer">$(Get-ReportLabel 'Dator')</a><a href="#applications">$(Get-ReportLabel 'Program')</a><a href="#profiles">$(Get-ReportLabel 'Profiler')</a><a href="#wifi">Wi-Fi</a><a href="#updates">$(Get-ReportLabel 'Uppdateringar')</a><a href="#drivers">$(Get-ReportLabel 'Drivrutiner')</a><a href="#firewall">$(Get-ReportLabel 'Brandvägg')</a><a href="#policy">$(Get-ReportLabel 'Grupprinciper')</a></nav>
-<section id="overview"><h2>$(Get-ReportLabel 'Att uppmärksamma')</h2>$attentionHtml</section>
-$($sections -join "`n")
-<footer>$(Get-ReportLabel 'Sammanfattningen bygger enbart på rapporterna i arkivet. Saknade uppgifter är inte bevis för att problem saknas. Hantera rapporten som känslig information.')</footer></main></body></html>
-"@
+$html = (
+    '<!doctype html>',
+    "<html lang=`"$Language`"><head><meta charset=`"utf-8`"><meta name=`"viewport`" content=`"width=device-width, initial-scale=1`">",
+    "<title>$(Get-ReportLabel 'Felsökningsrapport') – $(ConvertTo-ReportHtml $titleName)</title>",
+    '<style>',
+    ':root{font-family:Segoe UI,Arial,sans-serif;color:#17233a;background:#f3f6fa}body{margin:0}header{background:#173655;color:white;padding:2rem max(1.5rem,calc((100% - 1200px)/2))}header h1{margin:0 0 .4rem}main{max-width:1200px;margin:auto;padding:1.5rem}nav{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.5rem}nav a{background:#fff;color:#174e77;text-decoration:none;padding:.55rem .8rem;border-radius:.4rem;border:1px solid #d5dfeb}section{background:white;border:1px solid #dce5ef;border-radius:.6rem;padding:1.25rem 1.5rem;margin:1rem 0;box-shadow:0 2px 6px #152b4010}h2{margin-top:0;color:#173655}h3{margin-bottom:.5rem}p,li{line-height:1.5}.muted{color:#59697a}.warning{background:#fff5da;border-left:4px solid #d28a16;padding:.8rem 1rem}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #e5ebf1;overflow-wrap:anywhere}th{background:#eef3f8}details{margin:1rem 0}summary{cursor:pointer;color:#175a88;font-weight:600}footer{color:#59697a;font-size:.85rem;margin:1.5rem 0}@media print{nav{display:none}details{display:block}section{break-inside:avoid}body{background:white}}',
+    "</style></head><body><header><h1>$(Get-ReportLabel 'Felsökningsrapport')</h1><div>$(ConvertTo-ReportHtml $titleName) · $(Get-ReportLabel 'Källa:') $(ConvertTo-ReportHtml $zipFile.Name)</div></header>",
+    "<main><nav><a href=`"#overview`">$(Get-ReportLabel 'Översikt')</a><a href=`"#computer`">$(Get-ReportLabel 'Dator')</a><a href=`"#applications`">$(Get-ReportLabel 'Program')</a><a href=`"#profiles`">$(Get-ReportLabel 'Profiler')</a><a href=`"#wifi`">Wi-Fi</a><a href=`"#updates`">$(Get-ReportLabel 'Uppdateringar')</a><a href=`"#drivers`">$(Get-ReportLabel 'Drivrutiner')</a><a href=`"#firewall`">$(Get-ReportLabel 'Brandvägg')</a><a href=`"#policy`">$(Get-ReportLabel 'Grupprinciper')</a></nav>",
+    "<section id=`"overview`"><h2>$(Get-ReportLabel 'Att uppmärksamma')</h2>$attentionHtml</section>",
+    ($sections -join "`n"),
+    "<footer>$(Get-ReportLabel 'Sammanfattningen bygger enbart på rapporterna i arkivet. Saknade uppgifter är inte bevis för att problem saknas. Hantera rapporten som känslig information.')</footer></main></body></html>"
+) -join "`n"
 
 $stream = [System.IO.File]::Open($outputFullPath, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
 try {
