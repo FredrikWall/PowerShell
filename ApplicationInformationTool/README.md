@@ -43,7 +43,7 @@ The application uses Windows Presentation Foundation (WPF) and includes:
 - Windows Installer for reading MSI packages
 
 ## Screenshot
-![Application Information Tool - WPF Edition](Pictures/Screenshot 2026-12-28 115030.png)
+![Application Information Tool - WPF Edition](Pictures/Screenshot%202026-12-28%20115030.png)
 ## How to Use
 
 ### Quick Start
