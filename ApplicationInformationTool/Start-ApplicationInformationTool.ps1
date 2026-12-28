@@ -7,15 +7,22 @@
     metadata from executable (.exe) files and Windows Installer (.msi)
     packages. The selected file is read without being executed or installed.
 
-    EXE metadata is read from the file's version resource and PE header.
-    MSI metadata is read from the Property table and Summary Information in
-    read-only mode. Both formats include the detected package architecture.
+    For EXE files, the tool reads Product Name, Product Version, Company
+    Name, and Language from the version resource, and Architecture from the
+    PE header. For MSI packages, it reads Product Name, Product Version,
+    Manufacturer, Product Code, and Product Language from the Property table,
+    and Architecture from Summary Information, in read-only mode.
+
+    Architecture describes the EXE file or MSI package platform. An EXE
+    bootstrapper may install an application with a different architecture.
+    Unrecognized or missing architecture information is shown as Unknown.
 
     Browse opens a file picker and extracts information automatically.
     Get Information refreshes the results, Copy to Clipboard copies a
-    timestamped report, and Clear resets the form. Missing values are shown
-    as N/A. The WPF interface and both metadata readers are embedded in this
-    single script file.
+    timestamped report including architecture, and Clear resets the form.
+    Missing metadata values are shown as N/A. The compact interface can be
+    scrolled when the window is too small to display all controls. The WPF
+    interface and both metadata readers are embedded in this single script.
 
 .EXAMPLE
     .\Start-ApplicationInformationTool.ps1
@@ -39,15 +46,13 @@
 .OUTPUTS
     None. Application information is displayed in the WPF window.
 
-
-
 .NOTES
     Author:  Fredrik Wall
     Email:   wall.fredrik@gmail.com
     Blog:    www.poweradmin.se
     Created: Not recorded
-    Updated: Not recorded
-    Version: 1.0
+    Updated: 2026-12-28
+    Version: 1.1
 
     Requirements: Windows PowerShell 5.1 or later and WPF. Windows Installer
     is required to read MSI packages.
@@ -59,7 +64,9 @@
     Esc    - Clear the form
 
     Changelog:
-    No previous changes recorded.
+    1.1 (2026-12-28) - Added EXE and MSI architecture detection and clipboard
+                       reporting; made the interface compact and scrollable.
+    1.0              - Initial unified EXE and MSI information tool.
 
 .LINK
     https://github.com/FredrikWall/PowerShell/
@@ -79,7 +86,9 @@ function Get-ExeApplicationInformation {
 
     .DESCRIPTION
         Reads product details from the EXE file version resource and
-        architecture from its PE header. The executable is not run.
+        architecture from its PE header. Unknown is returned for unsupported
+        or unrecognized headers. The executable is not run; a bootstrapper's
+        architecture may differ from that of the application it installs.
 
     .PARAMETER Path
         Path to an existing .exe file.
@@ -98,11 +107,11 @@ function Get-ExeApplicationInformation {
         Email:   wall.fredrik@gmail.com
         Blog:    www.poweradmin.se
         Created: Not recorded
-        Updated: Not recorded
-        Version: Not recorded
+        Updated: 2026-12-28
+        Version: 1.1
 
         Changelog:
-        No previous changes recorded.
+        1.1 (2026-12-28) - Added architecture from the EXE PE header.
 
     #>
     [CmdletBinding()]
@@ -136,6 +145,21 @@ function Get-ExeApplicationInformation {
 }
 
 function Get-ExeArchitecture {
+    <#
+    .SYNOPSIS
+        Identifies the architecture of an EXE file from its PE header.
+
+    .DESCRIPTION
+        Reads the PE machine type without executing the file. Returns Unknown
+        for an unrecognized, unsupported, or incomplete header. The EXE may
+        be a bootstrapper for an application with a different architecture.
+
+    .PARAMETER Path
+        Path to the executable file.
+
+    .OUTPUTS
+        System.String. The architecture or Unknown.
+    #>
     param (
         [Parameter(Mandatory = $true)]
         [string]$Path
@@ -193,7 +217,8 @@ function Get-MsiApplicationInformation {
     .DESCRIPTION
         Opens the MSI database in read-only mode and reads product details
         from the Property table and architecture from Summary Information.
-        The package is not installed.
+        An unsupported or missing platform is returned as Unknown. The package
+        is not installed.
 
     .PARAMETER Path
         Path to an existing .msi file.
@@ -212,11 +237,11 @@ function Get-MsiApplicationInformation {
         Email:   wall.fredrik@gmail.com
         Blog:    www.poweradmin.se
         Created: Not recorded
-        Updated: Not recorded
-        Version: Not recorded
+        Updated: 2026-12-28
+        Version: 1.1
 
         Changelog:
-        No previous changes recorded.
+        1.1 (2026-12-28) - Added architecture from Summary Information.
 
     #>
     [CmdletBinding()]

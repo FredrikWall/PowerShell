@@ -198,6 +198,12 @@ to view the script's comment-based help.
 
 ## Version History
 
+### Version 1.1 - 2026-12-28
+
+- Added architecture detection for EXE files and MSI packages
+- Included architecture in the clipboard report
+- Made the interface more compact and scrollable, with buttons near the results
+
 ### Version 1.0 - Unified edition
 
 - Combined EXE and MSI metadata readers in one application
