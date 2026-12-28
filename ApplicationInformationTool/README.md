@@ -6,9 +6,10 @@ both metadata readers are included in one PowerShell script.
 
 ## Overview
 
-The tool reads information directly from an EXE version resource or an MSI
-package's Property table. It does not execute EXE files or install MSI
-packages. MSI databases are opened in read-only mode.
+The tool reads information directly from an EXE version resource and PE
+header, or an MSI package's Property table and Summary Information. It does
+not execute EXE files or install MSI packages. MSI databases are opened in
+read-only mode.
 
 ## Features
 
@@ -18,6 +19,7 @@ packages. MSI databases are opened in read-only mode.
 - **Copy to clipboard** - Copy the displayed details as a timestamped report
 - **Keyboard shortcuts** - Browse, refresh, copy, or clear without the mouse
 - **Automatic extraction** - Information is read when a file is selected
+- **Scrollable results** - All fields remain accessible when the window is short
 - **Safe reading** - Reads metadata without launching or installing the file
 
 ## Application Details
@@ -30,6 +32,7 @@ The application uses Windows Presentation Foundation (WPF) and includes:
 - Product name and version for both formats
 - Company name and language for EXE files
 - Manufacturer, product code, and product language for MSI packages
+- 32-bit or 64-bit architecture for EXE and MSI files
 - Status messages and readable error notifications
 - Timestamped clipboard reports
 
@@ -40,7 +43,7 @@ The application uses Windows Presentation Foundation (WPF) and includes:
 - Windows Installer for reading MSI packages
 
 ## Screenshot
-![Application Information Tool - WPF Edition](Pictures/Screenshot%202026-12-13%20170618.png)
+![Application Information Tool - WPF Edition](Pictures/Screenshot 2026-12-28 115030.png)
 ## How to Use
 
 ### Quick Start
@@ -56,8 +59,8 @@ The application uses Windows Presentation Foundation (WPF) and includes:
    - The metadata is extracted automatically
 
 3. **View the results:**
-   - EXE: Product Name, Product Version, Company Name, and Language
-   - MSI: Product Name, Product Version, Manufacturer, Product Code, and Product Language
+   - EXE: Product Name, Product Version, Company Name, Language, and Architecture
+   - MSI: Product Name, Product Version, Manufacturer, Product Code, Product Language, and Architecture
 
 4. **Copy the information (optional):**
    - Click **Copy to Clipboard**
@@ -102,6 +105,14 @@ to EXE files.
 For EXE files, the language from the version resource. For MSI packages, the
 numeric `ProductLanguage` property (Windows Installer language identifier).
 
+### Architecture
+
+For EXE files, the architecture is read from the executable's PE header. For
+MSI packages, it is read from the package's Summary Information platform
+template. Unsupported or missing platform information is displayed as
+`Unknown`. An EXE setup bootstrapper's architecture may differ from the
+architecture of the application it installs.
+
 Unavailable values are displayed as `N/A`.
 
 ## Use Cases
@@ -129,13 +140,14 @@ deployment issues.
 ### EXE Metadata
 
 The tool uses the .NET `System.Diagnostics.FileVersionInfo` class to read the
-version resource embedded in the executable.
+version resource and reads the architecture from the executable's PE header.
 
 ### MSI Metadata
 
 The tool uses the Windows Installer COM automation interface
 (`WindowsInstaller.Installer`) to open the MSI database in read-only mode and
-query the Property table. COM objects are released after use.
+query the Property table and Summary Information platform template. COM
+objects are released after use.
 
 ### Supported File Types
 
